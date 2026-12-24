@@ -90,8 +90,20 @@ def merge_funds(texts):
     return len(rows)
 
 # ---------- 新聞索引（只存標題、來源與連結） ----------
+MEDIA = ('udn.com', 'chinatimes.com', 'ctee.com.tw', 'cna.com.tw', 'ltn.com.tw', 'setn.com', 'ustv.com.tw', 'cnyes.com', 'moneydj.com', 'technews.tw',
+         'businesstoday.com.tw', 'businessweekly.com.tw', 'cw.com.tw', 'ettoday.net', 'tvbs.com.tw', 'taipeitimes.com', 'focustaiwan.tw', 'digitimes.com',
+         'cnbc.com', 'marketwatch.com', 'theguardian.com', 'apnews.com', 'fortune.com')
+SPAM = re.compile('借錢|借貸|二胎|貸款率利|小額貸|當舖|搜尋結果|娛樂城')
+
+def ok_news(title, site):
+    """只收新聞媒體，排除部落格、論壇、評論區與廣告標題"""
+    return (any(site == m or site.endswith('.' + m) for m in MEDIA)
+            and not re.match(r'(blog|talk|forum|classic-blog)\.', site) and not SPAM.search(title))
+
 def news():
-    seen, out = set(), []
+    limit = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    old = [n for n in read('news.js', []) if ok_news(n['title'], n['site']) and n['t'] >= limit]
+    seen, out = {n['title'] for n in old}, []
     for q in ('("stock market" OR "federal reserve" OR inflation OR semiconductor) sourcelang:english (domain:cnbc.com OR domain:marketwatch.com OR domain:theguardian.com OR domain:apnews.com OR domain:fortune.com)',
               '("stock market" OR "central bank" OR semiconductor) sourcecountry:taiwan'):
         time.sleep(8)
@@ -99,12 +111,12 @@ def news():
         except Exception as e: print('  新聞其中一組查詢失敗', e); continue
         for a in arts:
             t = a['title'].strip()
-            if t in seen or not a['url'].startswith('http'): continue
+            if t in seen or not a['url'].startswith('http') or not ok_news(t, a['domain']): continue
             seen.add(t)
             s = a['seendate']
             out.append({'title': t, 'link': a['url'], 'src': 'GDELT', 'site': a['domain'], 't': f'{s[:4]}-{s[4:6]}-{s[6:8]}T{s[9:11]}:{s[11:13]}:00Z'})
-    if not out: raise RuntimeError('沒有取得新聞，保留舊資料')
-    write('news.js', 'window.NEWS', out)
+    out = sorted(out + old, key=lambda n: n['t'], reverse=True)[:120]
+    write('news.js', 'window.NEWS', out)     # 沒有新資料時，也會把舊資料中的廣告清掉
     return len(out)
 
 def main():
