@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 h1,h2,h3,p{margin:0}h2{font-size:clamp(26px,4vw,36px);font-weight:900;line-height:1.2}h3{font-size:18px}
 a{color:var(--link)}
 .in{max-width:1400px;margin:auto;padding:0 20px}
-section{padding:44px 0}section.tint{background:var(--panel)}
+section{padding:32px 0 48px;min-height:75vh}section:not(.on){display:none}section.tint{background:var(--panel)}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
 .note{color:var(--soft);font-size:14px}
 button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px}
@@ -42,7 +42,7 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.15}
 nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .in{display:flex;align-items:center;gap:4px;overflow-x:auto}
 nav a{flex:none;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:700}
-nav a:hover{color:var(--link)}nav button{flex:none;margin-left:auto}
+nav a:hover{color:var(--link)}nav a[aria-current]{color:var(--link);box-shadow:inset 0 -4px var(--link)}nav button{flex:none;margin-left:auto}
 @media(max-width:640px){#clocks{grid-template-columns:repeat(4,1fr);gap:6px 12px;width:100%;font-size:13px}#clocks b{font-size:18px}nav a{padding:12px 9px}}
 </style>
 <header>
@@ -77,7 +77,7 @@ nav a:hover{color:var(--link)}nav button{flex:none;margin-left:auto}
 .up{color:var(--up)}.dn{color:var(--dn)}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}#list{height:auto;max-height:260px;order:2}#kline{height:560px}#tw{height:640px}}
 </style>
-<section id="chart"><div class="in">
+<section id="chart" class="on"><div class="in">
   <form id="find">
     <label>市場<select id="mk"><option value="US">美股／ETF</option><option value="TW">台股（代號或名稱）</option><option value="RAW">完整代號</option></select></label>
     <label>代號<input id="code" list="codes" placeholder="例：NVDA" autocomplete="off" required><datalist id="codes"></datalist></label>
@@ -106,7 +106,6 @@ nav a:hover{color:var(--link)}nav button{flex:none;margin-left:auto}
 @media(max-width:1000px){.duo{grid-template-columns:minmax(0,1fr)}#heat{height:480px}}
 </style>
 <style>
-#close{padding-top:0}
 .ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .ranks button{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 0;text-align:left;align-items:center;font-variant-numeric:tabular-nums}
 .ranks button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ranks b{text-align:right}
@@ -277,6 +276,16 @@ const eye=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!seen
 const widget=(id,kind,conf)=>{jobs.set(id,{kind,conf});eye.observe($(id))};
 const redraw=id=>{if(seen.has(id))draw(id)};
 
+/* ---------- 分頁：網址 #news 就會直接打開新聞頁 ---------- */
+const PAGES=[...document.querySelectorAll('section')].map(s=>s.id);let page='';
+const go=id=>{if(!PAGES.includes(id))id='chart';if(id===page)return;page=id;
+  for(const s of PAGES)$(s).classList.toggle('on',s===id);
+  for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+id){a.setAttribute('aria-current','page');a.parentNode.scrollTo({left:a.offsetLeft-80})}else a.removeAttribute('aria-current')}
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);scrollTo({top:0,behavior:'instant'})};
+for(const a of document.querySelectorAll('nav a'))a.onclick=e=>{e.preventDefault();go(a.hash.slice(1))};
+addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('popstate',()=>go(location.hash.slice(1)));
+if(location.hash)go(location.hash.slice(1));else document.querySelector('nav a').setAttribute('aria-current','page');
+
 /* ---------- 頁首 ---------- */
 $('name').textContent=document.title=$('sn').value=load('name','我的財經總部');
 const CITY=[['台北','Asia/Taipei',540,810],['東京','Asia/Tokyo',540,930],['倫敦','Europe/London',480,990],['紐約','America/New_York',570,960]];
@@ -308,7 +317,7 @@ const MA=[[5,'#d98200'],[20,'#2f6fed'],[60,'#9a4fd0']];
 const roll=()=>{if(per==='D')return raw;const m=new Map();for(const b of raw){let k=b[0].slice(0,7);if(per==='W'){const d=new Date(b[0]+'T00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);k=d.toISOString().slice(0,10)}
   const o=m.get(k);if(!o)m.set(k,[...b]);else{o[2]=Math.max(o[2],b[2]);o[3]=Math.min(o[3],b[3]);o[4]=b[4];o[5]+=b[5];o[0]=b[0]}}return[...m.values()]};
 const idx=d=>{let i=bars.findIndex(b=>b[0]>=d);return i<0?bars.length-1:i};
-const paintTw=()=>{if($('tw').hidden||!bars.length)return;const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+const paintTw=()=>{if($('tw').hidden||!bars.length||!cv.clientWidth)return;const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
   const st=getComputedStyle(document.documentElement),C=k=>st.getPropertyValue('--'+k).trim(),R=70,B=24,VH=(H-B)*.18,PH=H-B-VH-8;cx.setTransform(r,0,0,r,0,0);cx.fillStyle=C('bg');cx.fillRect(0,0,W,H);cx.font='13px system-ui,sans-serif';
   const n=Math.min(view.n,bars.length),end=Math.max(n,Math.min(bars.length,Math.round(view.end))),s=end-n,vis=bars.slice(s,end),w=(W-R)/n;
   let lo=Math.min(...vis.map(b=>b[3])),hi=Math.max(...vis.map(b=>b[2]));const pad=(hi-lo)*.06||hi*.01;lo-=pad;hi+=pad;const vm=Math.max(1,...vis.map(b=>b[5]));
@@ -373,7 +382,7 @@ const showClose=()=>{const last=STOCKS.reduce((a,s)=>s[4]>a?s[4]:a,''),day=m=>ST
   $('breadth').innerHTML=[[u,'上漲','#cf222e'],[f,'平盤','#66736f'],[d,'下跌','#0a7a4b']].map(([n,t,c])=>`<span style="flex:${n} 1 70px;background:${c}">${t} ${n}</span>`).join('');
   const liq=all.filter(a=>a.s[7]>=500),put=(id,a,v)=>{$(id).innerHTML=a.slice(0,10).map(({s,p})=>`<button type="button" data-s="${s[2]}:${s[0]}"><span>${esc(s[1])} <small class="note">${s[0]}</small></span><b>${v?fmt(s[7],0):fmt(s[5])}</b><b class="${tone(p)}">${p>0?'+':''}${p.toFixed(2)}%</b></button>`).join('')};
   put('r0',[...liq].sort((a,b)=>b.p-a.p));put('r1',[...liq].sort((a,b)=>a.p-b.p));put('r2',[...all].sort((a,b)=>b.s[7]-a.s[7]),true)};
-$('close').addEventListener('click',e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(s){pick(s);$('chart').scrollIntoView()}});
+$('close').addEventListener('click',e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(s){go('chart');pick(s)}});
 
 /* ---------- 大盤 ---------- */
 widget('overview','market-overview',()=>({dateRange:'12M',showChart:true,showSymbolLogo:true,tabs:TABS.map(([title,a])=>({title,symbols:a.map(([s,d])=>({s,d}))}))}));
@@ -463,7 +472,7 @@ $('ftab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 
 /* ---------- 設定 ---------- */
 const paint=()=>{document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'淺色':'深色'};paint();
-$('theme').onclick=()=>{dark=!dark;store('dark',dark);paint();for(const id of seen)if(id!=='tape'&&!$(id).hidden)draw(id);paintTw()};
+$('theme').onclick=()=>{dark=!dark;store('dark',dark);paint();for(const id of [...seen])if(id!=='tape'){if($(id).offsetParent)draw(id);else{seen.delete(id);$(id).textContent=''}}paintTw()};
 $('open').checked=openMode;$('open').onchange=()=>{openMode=$('open').checked;store('open',openMode);src=null;srcPills();news=[];getNews(true)};
 $('mstat').textContent=window.META?'開放資料更新時間：'+new Date(window.META.at).toLocaleString('zh-TW'):'';
 $('set').onsubmit=e=>{e.preventDefault();const n=$('sn').value.trim();if(!n)return;store('name',n);$('name').textContent=document.title=n;$('smsg').textContent='已儲存'};
