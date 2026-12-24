@@ -398,7 +398,7 @@ const debtSize=new ResizeObserver(()=>showDebt());debtSize.observe($('dchart'));
     if(d.length){debt=d.filter((_,i)=>i%5===0||i===d.length-1);store('debt',debt);showDebt()}}catch{if(!debt)$('dnow').textContent='暫時無法讀取'}})();
 
 /* ---------- 新聞 ---------- */
-let openMode=load('open',false);const feeds=()=>FEEDS.filter(f=>!openMode||!MEDIA.includes(f[0]));
+let openMode=load('open',location.protocol.startsWith('http'));const feeds=()=>FEEDS.filter(f=>!openMode||!MEDIA.includes(f[0]));
 const GQ='("stock market" OR "federal reserve" OR inflation OR semiconductor) sourcelang:english (domain:cnbc.com OR domain:marketwatch.com OR domain:theguardian.com OR domain:apnews.com OR domain:fortune.com)';
 const gdelt=async()=>{const base=(window.NEWS||[]).map(n=>({...n,t:Date.parse(n.t)}));try{const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&maxrecords=50&format=json&timespan=2d&sort=datedesc&query='+encodeURIComponent(GQ),{signal:AbortSignal.timeout(15000)}),j=await r.json();
   return[...(j.articles||[]).map(a=>({title:a.title.trim(),link:a.url,src:'GDELT',site:a.domain,t:Date.parse(a.seendate.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/,'$1-$2-$3T$4:$5:$6Z'))})).filter(n=>/^https?:/.test(n.link)),...base]}catch(e){if(base.length)return base;throw e}};
