@@ -195,7 +195,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     <div id="fcmp" hidden><div class="top"><h3>比較漲跌幅</h3><button type="button" id="fclr">清除比較</button></div><svg id="fsvg" role="img" aria-label="所選基金的漲跌幅走勢"></svg><div id="fleg"></div></div>
     <div class="scroll"><table id="ftab"><thead><tr><th>基金</th><th>最新淨值</th><th class="o">走勢</th><th><button type="button" data-k="d">日漲跌</button></th><th class="o"><button type="button" data-k="w">近五日</button></th><th><button type="button" data-k="p">近一月</button></th><th></th></tr></thead><tbody id="fout"></tbody></table></div>
     <button type="button" id="fmore" hidden>再顯示 50 檔</button>
-    <p class="note" style="margin-top:12px">被動型指追蹤指數的基金和 ETF，其餘列為主動型。官方資料沒有這個欄位，主動、被動和境內基金的類別是依基金名稱判讀。同一檔基金的不同幣別、配息級別分開列。報酬不含配息，配息型會被低估；ETF 以收盤價計算。來源：金管會證期局、投信投顧公會、集保結算所、證交所、櫃買中心（政府資料開放授權條款第 1 版）。</p>
+    <p class="note" style="margin-top:12px">被動型指追蹤指數的基金和 ETF，其餘列為主動型。官方資料沒有這個欄位，主動、被動和境內基金的類別是依基金名稱判讀。同一檔基金的不同幣別、配息級別分開列。報酬不含配息，配息型會被低估；ETF 以收盤價計算。顯示「－」代表成立或收錄未滿該期間。境外基金 2026-12-17 以前的淨值，取自 GitHub 專案 fund-database 保存的集保開放資料。來源：金管會證期局、投信投顧公會、集保結算所、證交所、櫃買中心（政府資料開放授權條款第 1 版）。</p>
   </div>
   <h3 class="fh">美國 ETF 比較與個人紀錄</h3>
   <div class="fund">
@@ -526,7 +526,7 @@ const pick2=()=>{const q=$('fq').value.toLowerCase().trim().split(/\s+/).filter(
 const showSearch=()=>{const a=pick2(),n=k=>a.filter(f=>f.a===k).length.toLocaleString();
   $('fnote').textContent=`符合 ${a.length.toLocaleString()} 檔：主動型 ${n('主動')}、被動型 ${n('被動')}`;
   for(const b of $('ftab').querySelectorAll('th button'))b.setAttribute('aria-pressed',b.dataset.k===fsort);
-  const pc=(x,o)=>x==null?`<td class="${o||''}">－</td>`:`<td class="${o||''} ${tone(x)}">${x>0?'+':''}${x.toFixed(2)}%</td>`;
+  const pc=(x,o)=>x==null?`<td class="${o||''}" title="資料天數不足">－</td>`:`<td class="${o||''} ${tone(x)}">${x>0?'+':''}${x.toFixed(2)}%</td>`;
   $('fout').innerHTML=a.slice(0,fshow).map(f=>{const v=f.v.slice(-30).map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),d=v.map((y,i)=>`${i?'L':'M'}${(i/Math.max(1,v.length-1)*118+1).toFixed(1)} ${(30-(y-lo)/(hi-lo||1)*28).toFixed(1)}`).join(''),on=cmp.includes(f.id);
     return`<tr><td>${f.m==='etf'?`<button type="button" class="k" data-s="${f.sy}">${f.id} ${esc(f.n)}</button>`:esc(f.n)}<br><span class="note"><span class="tg">${f.a}型</span>　${esc([f.co,f.c,f.x].filter(Boolean).join('，'))}</span></td><td>${v.at(-1).toLocaleString('zh-TW',{maximumFractionDigits:4})}<br><span class="note">${f.v.at(-1)[0].slice(5)}</span></td><td class="o"><svg viewBox="0 0 120 32" aria-hidden="true"><path d="${d}"/></svg></td>${pc(f.d)}${pc(f.w,'o')}${pc(f.p)}<td><span class="act"><button type="button" data-c="${esc(f.id)}" aria-pressed="${on}">比較</button><button type="button" data-f="${esc(f.id)}">記錄</button></span></td></tr>`}).join('')||'<tr><td colspan="7">找不到符合的基金，請放寬條件</td></tr>';
   $('fmore').hidden=a.length<=fshow};
@@ -535,7 +535,7 @@ const drawCmp=at=>{const F=cmp.map(i=>FM.get(i)).filter(Boolean);$('fcmp').hidde
   const S=F.map(f=>{const m=new Map(f.v);let b=null,l=null;return D.map(d=>{const y=m.get(d);if(y){b??=y;l=(y/b-1)*100}return l})}),al=S.flat().filter(x=>x!=null),lo=Math.min(0,...al),hi=Math.max(0,...al),sp=hi-lo||1,X=i=>D.length>1?i/(D.length-1)*(W-R-8)+4:4,Y=v=>12+(hi-v)/sp*(H-44),k=at==null?D.length-1:Math.max(0,Math.min(D.length-1,Math.round((at-4)/(W-R-8)*(D.length-1))));
   $('fsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);
   $('fsvg').innerHTML=[hi,0,lo].filter((v,i,a)=>a.indexOf(v)===i&&(v===0||Math.abs(v)/sp>.08)).map(v=>`<line x1="0" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-R+6}" y="${Y(v)+4}">${v.toFixed(1)}%</text>`).join('')+`<text x="0" y="${H-6}">${D[0]}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${D.at(-1)}</text>`+(at==null?'':`<line x1="${X(k)}" x2="${X(k)}" y1="8" y2="${H-26}" stroke="var(--soft)" stroke-dasharray="4 4"/>`)+S.map((a,i)=>`<path fill="none" stroke-width="2" stroke="${HUE[i]}" d="${a.map((v,j)=>v==null?'':(a[j-1]==null?'M':'L')+X(j).toFixed(1)+' '+Y(v).toFixed(1)).join('')}"/>`).join('');
-  $('fleg').innerHTML=`<p class="note">${D[0]} 起算，數值為 ${D[k]}${D.length<10?'。境外基金的歷史從 2026-12 開始累積，天數還少':''}</p>`+F.map((f,i)=>`<p><i style="background:${HUE[i]}"></i>${esc(f.n)}<b class="${tone(S[i][k])}">${S[i][k]==null?'－':(S[i][k]>0?'+':'')+S[i][k].toFixed(2)+'%'}</b></p>`).join('')};
+  $('fleg').innerHTML=`<p class="note">${D[0]} 起算，數值為 ${D[k]}${D.length<10?'。其中有基金的資料天數較少，只能從這天開始比':''}</p>`+F.map((f,i)=>`<p><i style="background:${HUE[i]}"></i>${esc(f.n)}<b class="${tone(S[i][k])}">${S[i][k]==null?'－':(S[i][k]>0?'+':'')+S[i][k].toFixed(2)+'%'}</b></p>`).join('')};
 const refund=()=>{fshow=50;showSearch()};
 pills('fact',[['','全部'],['主動','主動型'],['被動','被動型']],v=>v===fact,v=>{fact=v;refund()});
 pills('fmkt',[['','全部市場'],['tw','境內基金'],['etf','台灣掛牌 ETF'],['off','境外基金']],v=>v===fmkt,v=>{fmkt=v;fillCo();refund()});
