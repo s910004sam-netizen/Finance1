@@ -1,6 +1,6 @@
 """每日更新網站資料。只用 Python 內建功能，不必安裝套件，也不需要金鑰。
 資料來源皆為開放資料：證交所 OpenAPI、櫃買中心 OpenAPI、政府資料開放平臺 11109、GDELT。"""
-import csv, datetime as dt, io, json, os, pathlib, re, ssl, sys, time, urllib.parse, urllib.request
+import csv, datetime as dt, io, json, os, pathlib, subprocess, tempfile, re, ssl, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 DATA = pathlib.Path(__file__).parent / 'data'
@@ -94,18 +94,41 @@ def merge_funds(texts):
     return len(rows)
 
 # ---------- 境外基金（集保結算所：基本資料 11639、淨值 11641，淨值只提供最近幾天，歷史靠每天累積） ----------
+def backfill(f):
+    """一次性補歷史：GitHub 專案 fund-database 每天保存同一份集保開放資料。重疊的數字要和官方一致才採用"""
+    with tempfile.TemporaryDirectory() as t:
+        git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, check=True, timeout=300).stdout
+        git('clone', '-q', '--shallow-since=2026-10-26', 'https://github.com/Owen1221111/fund-database', t)
+        got, same, diff = {}, 0, 0
+        for h in git('-C', t, 'log', '--reverse', '--format=%h', '--', 'data/funds-nav-latest.json').split():
+            for c, r in json.loads(git('-C', t, 'show', h + ':data/funds-nav-latest.json'))['navData'].items():
+                v = num(r['nav'])
+                if c in f and v and v > 0 and day(r['date']) >= '2026-10-26': got.setdefault(c, {})[day(r['date'])] = v
+    for c, days in got.items():
+        for d, v in days.items():
+            if d in f[c][1]: ok = abs(v - f[c][1][d]) < 1e-6 * v; same += ok; diff += not ok
+    print('  境外歷史比對：一致', same, '不一致', diff)
+    if same < 5000 or diff > same / 1000: raise RuntimeError('歷史資料和官方不一致，不採用')
+    first = min(d for x in f.values() for d in x[1])
+    for c, days in got.items():
+        for d, v in days.items():
+            if d < first: f[c][1][d] = v
+
 def offshore():
     rows = lambda i: [{k.strip('\ufeff'): str(v or '').strip() for k, v in r.items()} for r in json.loads(get(f'https://openapi.tdcc.com.tw/v1/opendata/{i}'))]
     old = read('offshore.js', {'dates': [], 'f': []})
-    f = {x[0]: [x[1:7], dict(p for p in zip(old['dates'], x[7]) if p[1])] for x in old['f']}
+    f = {x[0]: [x[1:7], dict(p for p in zip(old['dates'], x[7]) if p[1] > 0)] for x in old['f']}
     try: base = {r['基金代碼']: r for r in rows('3-2')}
     except Exception as e: base = {}; print('  境外基金基本資料失敗', e)
     for r in rows('3-4'):
         v, c = num(r['基金淨值(金額)']), r['基金代碼']
-        if not v or not c: continue
+        if not v or v <= 0 or not c: continue        # 官方以 -9999 代表沒有淨值
         b, x = base.get(c, {}), f.setdefault(c, [['', '', '', '', '', ''], {}])
         x[0] = [r['基金名稱'], r['總代理機構'] or x[0][1], r['計價幣別']] + ([b['基金種類'], b['投資區域'], b['風險收益等級']] if b else x[0][3:])
         x[1][day(r['日期'])] = v
+    if len(old['dates']) < 25:
+        try: backfill(f)
+        except Exception as e: print('  境外歷史補齊失敗', e)
     dates = sorted({d for x in f.values() for d in x[1]})[-KEEP_FUND:]
     out = [[c, *x[0], [x[1].get(d, 0) for d in dates]] for c, x in sorted(f.items()) if any(d in x[1] for d in dates)]
     write('offshore.js', 'window.OFFSHORE', {'dates': dates, 'f': out})
