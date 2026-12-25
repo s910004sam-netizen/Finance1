@@ -1,17 +1,18 @@
 """每日更新網站資料。只用 Python 內建功能，不必安裝套件，也不需要金鑰。
 資料來源皆為開放資料：證交所 OpenAPI、櫃買中心 OpenAPI、政府資料開放平臺 11109、GDELT。"""
 import csv, datetime as dt, io, json, pathlib, re, ssl, sys, time, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
 
 DATA = pathlib.Path(__file__).parent / 'data'
 SHARDS, KEEP_PRICE, KEEP_FUND = 20, 250, 130
 CODE = re.compile(r'^[0-9]{4,6}[A-Z]?$')
 
-def get(url, tries=3):
+def get(url, tries=3, ua='Mozilla/5.0 (personal finance site)', data=None):
     ctx = ssl.create_default_context()          # 仍會驗證憑證，只放寬新版 Python 的格式檢查
     ctx.verify_flags &= ~getattr(ssl, 'VERIFY_X509_STRICT', 0)
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (personal finance site)'})
+            req = urllib.request.Request(url, data=data and json.dumps(data).encode(), headers={'User-Agent': ua, **({'Content-Type': 'application/json'} if data else {})})
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
                 return r.read().decode('utf-8-sig')
         except Exception:
@@ -119,16 +120,101 @@ def news():
     write('news.js', 'window.NEWS', out)     # 沒有新資料時，也會把舊資料中的廣告清掉
     return len(out)
 
+# ---------- 巨鯨：華爾街機構 13F（美國 SEC EDGAR，每季） ----------
+FUNDS_13F = [('berkshire', 1067983), ('bridgewater', 1350694), ('renaissance', 1037389), ('citadel', 1423053), ('point72', 1603466), ('soros', 1029160),
+             ('duquesne', 1536411), ('appaloosa', 1656456), ('tiger', 1167483), ('thirdpoint', 1040273), ('ark', 1697748), ('baupost', 1061768), ('norges', 1374170)]
+SEC_UA = 'Finance1 personal site s910004sam-netizen@users.noreply.github.com'
+
+def sec(url):
+    time.sleep(0.4)                              # SEC 上限為每秒 10 次，這裡放慢很多
+    return get(url, ua=SEC_UA)
+
+def parse_13f(xml):
+    """回傳 {(CUSIP, 選擇權類別): [公司, 市值(美元), 股數]}"""
+    out = {}
+    for t in ET.fromstring(xml).iter():
+        if t.tag.split('}')[-1] != 'infoTable': continue
+        f = {e.tag.split('}')[-1]: (e.text or '').strip() for e in t.iter()}
+        r = out.setdefault((f['cusip'].upper(), f.get('putCall', '').upper()), [f['nameOfIssuer'], 0, 0])
+        r[1] += num(f['value']) or 0; r[2] += num(f['sshPrnamt']) or 0
+    return out
+
+def filing(cik, acc):
+    base = f'https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace("-", "")}/'
+    items = json.loads(sec(base + 'index.json'))['directory']['item']
+    names = [i['name'] for i in items if i['name'].lower().endswith('.xml') and i['name'] != 'primary_doc.xml']
+    return parse_13f(sec(base + names[0]))
+
+def summarize(new, old):
+    stock = {k[0]: v for k, v in new.items() if not k[1]}; prev = {k[0]: v for k, v in old.items() if not k[1]}
+    rank = sorted(stock.items(), key=lambda x: -x[1][1])
+    return {'total': round(sum(v[1] for v in stock.values())), 'opt': round(sum(v[1] for k, v in new.items() if k[1])), 'n': len(stock),
+            'top': [[v[0], round(v[1]), round(v[2]), round(prev[c][2]) if c in prev else None] for c, v in rank[:20]],
+            'new': [[v[0], round(v[1])] for c, v in rank if c not in prev][:6],
+            'out': [[v[0], round(v[1])] for c, v in sorted(prev.items(), key=lambda x: -x[1][1]) if c not in stock][:6]}
+
+def institutions():
+    old, out, bad = read('inst.js', {}), {}, 0
+    for key, cik in FUNDS_13F:
+        try:
+            r = json.loads(sec(f'https://data.sec.gov/submissions/CIK{cik:010d}.json'))['filings']['recent']
+            q = {}
+            for form, rep, filed, acc in zip(r['form'], r['reportDate'], r['filingDate'], r['accessionNumber']):
+                if form == '13F-HR': q.setdefault(rep, (filed, acc))
+            (d1, (f1, a1)), (d0, (f0, a0)) = sorted(q.items(), reverse=True)[:2]
+            if old.get(key, {}).get('acc') == a1: out[key] = old[key]; continue
+            out[key] = {'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, **summarize(filing(cik, a1), filing(cik, a0))}
+        except Exception as e:
+            bad += 1; print('  ', key, '失敗', e)
+            if key in old: out[key] = old[key]
+    if not out: raise RuntimeError('沒有取得任何機構資料')
+    write('inst.js', 'window.INST', out)
+    return len(out) - bad
+
+# ---------- 巨鯨：台股大戶（集保戶股權分散表 11452，每週） ----------
+def holders(text=None):
+    old = read('holders.js', {'dates': [], 'h': {}})
+    rows = json.loads(text or get('https://openapi.tdcc.com.tw/v1/opendata/1-5'))
+    val = lambda r, name: next(v for k, v in r.items() if k.strip('\ufeff') == name)
+    d = day(val(rows[0], '資料日期'))
+    if d in old['dates']: return len(old['h'])
+    cur = {}
+    for r in rows:
+        code, lv = val(r, '證券代號').strip(), int(val(r, '持股分級'))
+        if not CODE.match(code) or not 12 <= lv <= 15: continue
+        x = cur.setdefault(code, [0, 0, 0]); p = num(val(r, '占集保庫存數比例%')) or 0
+        x[2] = round(x[2] + p, 2)                # 400 張以上合計
+        if lv == 15: x[0], x[1] = p, int(num(val(r, '人數')) or 0)
+    dates = (old['dates'] + [d])[-26:]; cut = len(old['dates']) + 1 - len(dates)
+    h = {c: ((old['h'].get(c) or [None] * len(old['dates'])) + [cur.get(c)])[cut:] for c in sorted(set(old['h']) | set(cur))}
+    write('holders.js', 'window.HOLDERS', {'dates': dates, 'h': {c: v for c, v in h.items() if any(v)}})
+    return len(cur)
+
+# ---------- 巨鯨：加密貨幣（Hyperliquid 公開帳戶；部位由網頁即時讀取） ----------
+def whales():
+    rows = json.loads(get('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard'))['leaderboardRows']
+    out = []
+    for r in sorted(rows, key=lambda r: -float(r['accountValue'])):
+        try: st = json.loads(get('https://api.hyperliquid.xyz/info', data={'type': 'clearinghouseState', 'user': r['ethAddress']}))
+        except Exception: continue
+        time.sleep(0.15)
+        if float(st['marginSummary']['totalNtlPos']) < 1e6: continue
+        out.append(r['ethAddress'])
+        if len(out) == 40: break
+    if len(out) < 5: raise RuntimeError('大戶名單太少，保留舊資料')
+    write('whales.js', 'window.WHALES', out)
+    return len(out)
+
 def main():
     failed, rows = 0, []
     for name, job in (('上市股票', twse), ('上櫃股票', tpex), ('加權指數', taiex)):
         try: got = job(); rows += got; print(name, len(got), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     if rows: print('股票共', merge_prices(rows), '檔')
-    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('新聞', news)):
+    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
         try: print(name, job(), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     write('meta.js', 'window.META', {'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')})
-    sys.exit(1 if failed == 5 else 0)
+    sys.exit(1 if failed == 8 else 0)
 
 if __name__ == '__main__': main()
