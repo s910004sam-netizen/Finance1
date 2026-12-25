@@ -1,6 +1,6 @@
 """每日更新網站資料。只用 Python 內建功能，不必安裝套件，也不需要金鑰。
 資料來源皆為開放資料：證交所 OpenAPI、櫃買中心 OpenAPI、政府資料開放平臺 11109、GDELT。"""
-import csv, datetime as dt, io, json, pathlib, re, ssl, sys, time, urllib.parse, urllib.request
+import csv, datetime as dt, io, json, os, pathlib, re, ssl, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 DATA = pathlib.Path(__file__).parent / 'data'
@@ -123,11 +123,11 @@ def news():
 # ---------- 巨鯨：華爾街機構 13F（美國 SEC EDGAR，每季） ----------
 FUNDS_13F = [('berkshire', 1067983), ('bridgewater', 1350694), ('renaissance', 1037389), ('citadel', 1423053), ('point72', 1603466), ('soros', 1029160),
              ('duquesne', 1536411), ('appaloosa', 1656456), ('tiger', 1167483), ('thirdpoint', 1040273), ('ark', 1697748), ('baupost', 1061768), ('norges', 1374170)]
-SEC_UA = 'Finance1 s910004sam-netizen@users.noreply.github.com'
+SEC_CONTACT = os.environ.get('SEC_CONTACT', '').strip()   # 證管會要求自動程式附聯絡信箱；存在 GitHub Secrets，不公開
 
 def sec(url):
     time.sleep(0.4)                              # SEC 上限為每秒 10 次，這裡放慢很多
-    return get(url, tries=2, ua=SEC_UA)
+    return get(url, tries=2, ua='Finance1 ' + SEC_CONTACT)
 
 def parse_13f(xml):
     """回傳 {(CUSIP, 選擇權類別): [公司, 市值(美元), 股數]}"""
@@ -154,6 +154,7 @@ def summarize(new, old):
             'out': [[v[0], round(v[1])] for c, v in sorted(prev.items(), key=lambda x: -x[1][1]) if c not in stock][:6]}
 
 def institutions():
+    if not SEC_CONTACT: raise RuntimeError('尚未設定 SEC_CONTACT 聯絡信箱，略過')
     old, out, bad, good, end = read('inst.js', {}), {}, 0, 0, time.time() + 300
     for key, cik in FUNDS_13F:
         try:
