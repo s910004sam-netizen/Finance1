@@ -134,6 +134,20 @@ def offshore():
     write('offshore.js', 'window.OFFSHORE', {'dates': dates, 'f': out})
     return len(out)
 
+# ---------- 境外基金配息（集保結算所 11642，近半年）：{代碼: [頻率, 最近一次每單位配息, 除息日, 本金占比%, 近六次平均, 次數]} ----------
+def dividends():
+    by = {}
+    for r in json.loads(get('https://openapi.tdcc.com.tw/v1/opendata/3-5')):
+        r = {k.strip('\ufeff'): str(v or '').strip() for k, v in r.items()}; v = num(r['單位數'])
+        if v and v > 0 and r['基金代碼'] and len(r['除息日']) == 8: by.setdefault(r['基金代碼'], []).append((day(r['除息日']), v, num(r['本金/配息']), r['配息頻率']))
+    out = {}
+    for c, a in sorted(by.items()):
+        a = sorted(set(a), key=lambda x: x[0])[-6:]; z = a[-1]
+        out[c] = [z[3], z[1], z[0], z[2], round(sum(x[1] for x in a) / len(a), 6), len(a)]
+    if len(out) < 100: raise RuntimeError('配息資料太少，保留舊資料')
+    write('div.js', 'window.DIV', out)
+    return len(out)
+
 # ---------- 新聞索引（只存標題、來源與連結） ----------
 MEDIA = ('udn.com', 'chinatimes.com', 'ctee.com.tw', 'cna.com.tw', 'ltn.com.tw', 'setn.com', 'ustv.com.tw', 'cnyes.com', 'moneydj.com', 'technews.tw',
          'businesstoday.com.tw', 'businessweekly.com.tw', 'cw.com.tw', 'ettoday.net', 'tvbs.com.tw', 'taipeitimes.com', 'focustaiwan.tw', 'digitimes.com',
@@ -197,7 +211,14 @@ def filing(cik, acc):
 def summarize(new, old):
     stock = {k[0]: v for k, v in new.items() if not k[1]}; prev = {k[0]: v for k, v in old.items() if not k[1]}
     rank = sorted(stock.items(), key=lambda x: -x[1][1])
-    return {'total': round(sum(v[1] for v in stock.values())), 'opt': round(sum(v[1] for k, v in new.items() if k[1])), 'n': len(stock),
+    for c, v in stock.items():                  # 股票分割：股數變整數倍、股價反向變動時，還原上季股數再比較
+        o = prev.get(c)
+        if not o or not o[2] or not v[2] or not o[1] or not v[1]: continue
+        k = v[2] / o[2]; r = round(k) if k > 1 else 1 / round(1 / k)
+        if r != 1 and abs(k / r - 1) < .02 and abs(k * (v[1] / v[2]) / (o[1] / o[2]) - 1) < .25: prev[c] = [o[0], o[1], o[2] * r]
+    move = [[v[0], round((v[2] - prev[c][2]) / v[2] * v[1]) if c in prev else round(v[1]), round((v[2] / prev[c][2] - 1) * 100, 1) if c in prev and prev[c][2] else None, '' if c in prev else '新增'] for c, v in stock.items() if v[2]]
+    move = sorted(move + [[v[0], -round(v[1]), -100, '出清'] for c, v in prev.items() if c not in stock], key=lambda x: -x[1])
+    return {'total': round(sum(v[1] for v in stock.values())), 'up': [m for m in move[:5] if m[1] > 0], 'dn': [m for m in move[::-1][:5] if m[1] < 0], 'opt': round(sum(v[1] for k, v in new.items() if k[1])), 'n': len(stock),
             'top': [[v[0], round(v[1]), round(v[2]), round(prev[c][2]) if c in prev else None] for c, v in rank[:20]],
             'new': [[v[0], round(v[1])] for c, v in rank if c not in prev][:6],
             'out': [[v[0], round(v[1])] for c, v in sorted(prev.items(), key=lambda x: -x[1][1]) if c not in stock][:6]}
@@ -214,12 +235,12 @@ def institutions():
                 if form == '13F-HR': q.setdefault(rep, (filed, acc))
             qs = sorted(q.items(), reverse=True)[:4]
             for i, (d1, (f1, a1)) in enumerate(qs[:-1]):
-                if old.get(key, {}).get('acc') == a1 and old[key].get('v') == 3: out[key] = old[key]; break
+                if old.get(key, {}).get('acc') == a1 and old[key].get('v') == 4: out[key] = old[key]; break
                 new = filing(cik, a1)
                 if len(new) < 5: continue                # 申請保密的季度只有空表，改看前一季
                 d0, (f0, a0) = qs[i + 1]; prev = filing(cik, a0)
                 if len(prev) < 5: d0, prev = None, new   # 前一季也保密，不比較增減
-                out[key] = {'v': 3, 'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, 'hold': i, **summarize(new, prev)}; break
+                out[key] = {'v': 4, 'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, 'hold': i, **summarize(new, prev)}; break
             else: raise RuntimeError('近幾季都沒有公開明細')
             good += 1
         except Exception as e:
@@ -270,10 +291,10 @@ def main():
         try: got = job(); rows += got; print(name, len(got), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     if rows: print('股票共', merge_prices(rows), '檔')
-    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('境外基金', offshore), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
+    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('境外基金', offshore), ('境外配息', dividends), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
         try: print(name, job(), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     write('meta.js', 'window.META', {'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')})
-    sys.exit(1 if failed == 9 else 0)
+    sys.exit(1 if failed == 10 else 0)
 
 if __name__ == '__main__': main()
