@@ -129,14 +129,19 @@ def sec(url):
     time.sleep(0.4)                              # SEC 上限為每秒 10 次，這裡放慢很多
     return get(url, tries=2, ua='Finance1 ' + SEC_CONTACT)
 
+FUND_NAME = re.compile(r'\b(TR|TRUST|FDS?|FUNDS?|ETF)\b(?!.*\bETF\b)', re.I)
+
 def parse_13f(xml):
     """回傳 {(CUSIP, 選擇權類別): [公司, 市值(美元), 股數]}"""
     out = {}
     for t in ET.fromstring(xml).iter():
         if t.tag.split('}')[-1] != 'infoTable': continue
         f = {e.tag.split('}')[-1]: (e.text or '').strip() for e in t.iter()}
-        r = out.setdefault((f['cusip'].upper(), f.get('putCall', '').upper()), [f['nameOfIssuer'], 0, 0])
+        r = out.setdefault((f['cusip'].upper(), f.get('putCall', '').upper()), [f['nameOfIssuer'] + (' ' + f['titleOfClass'] if FUND_NAME.search(f['nameOfIssuer']) else ''), 0, 0])
         r[1] += num(f['value']) or 0; r[2] += num(f['sshPrnamt']) or 0
+    price = sorted(v[1] / v[2] for k, v in out.items() if v[2] and not k[1])
+    if price and price[len(price) // 2] < 1.5:      # 少數機構以「千美元」填報，換回美元
+        for v in out.values(): v[1] *= 1000
     return out
 
 def filing(cik, acc):
@@ -163,9 +168,15 @@ def institutions():
             q = {}
             for form, rep, filed, acc in zip(r['form'], r['reportDate'], r['filingDate'], r['accessionNumber']):
                 if form == '13F-HR': q.setdefault(rep, (filed, acc))
-            (d1, (f1, a1)), (d0, (f0, a0)) = sorted(q.items(), reverse=True)[:2]
-            if old.get(key, {}).get('acc') == a1: out[key] = old[key]; good += 1; continue
-            out[key] = {'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, **summarize(filing(cik, a1), filing(cik, a0))}; good += 1
+            qs = sorted(q.items(), reverse=True)[:4]
+            for i, (d1, (f1, a1)) in enumerate(qs[:-1]):
+                if old.get(key, {}).get('acc') == a1 and old[key].get('v') == 2: out[key] = old[key]; break
+                new = filing(cik, a1)
+                if len(new) < 5: continue                # 申請保密的季度只有空表，改看前一季
+                d0, (f0, a0) = qs[i + 1]
+                out[key] = {'v': 2, 'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, 'hold': i, **summarize(new, filing(cik, a0))}; break
+            else: raise RuntimeError('近幾季都沒有公開明細')
+            good += 1
         except Exception as e:
             bad += 1; print('  ', key, '失敗', e, re.sub(r'<[^>]+>|\s+', ' ', e.read().decode('utf-8', 'ignore'))[:400] if hasattr(e, 'read') else '', flush=True)
             if key in old: out[key] = old[key]
