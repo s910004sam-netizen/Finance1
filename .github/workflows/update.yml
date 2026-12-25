@@ -38,6 +38,8 @@ jobs:
       - name: 抓取開放資料
         continue-on-error: true
         run: python update.py
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       - name: 儲存資料（連續的自動更新合併成一筆，避免檔案庫變大）
         run: |
           git config user.name "github-actions[bot]"
