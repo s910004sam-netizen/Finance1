@@ -241,11 +241,32 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .hb{display:grid;grid-template-columns:min(38%,280px) 1fr 58px;gap:10px 12px;align-items:center;margin:12px 0 24px;font-size:15px;line-height:1.35}.hb i{display:block;height:18px;min-width:2px;background:var(--link);-webkit-mask:var(--led);mask:var(--led)}.hb b{text-align:right;font-variant-numeric:tabular-nums}
 .st{display:flex;gap:2px;height:22px;margin:10px 0 8px}.st i{background:var(--link)}.st i:first-child{border-radius:4px 0 0 4px}.st i:last-child{border-radius:0 4px 4px 0}.st .m,.lg .m{background:color-mix(in srgb,var(--link) 45%,var(--bg))}.st .z,.lg .z{background:var(--line)}
 .lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--link);margin-right:6px}td .st{height:12px;margin:4px 0 0;min-width:120px}
-@media(max-width:640px){.wh .o{display:none}.wh th,.wh td{padding:9px 6px}}
+.dv{display:grid;grid-template-columns:64px minmax(0,1fr) 210px 110px;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.dv>b:last-child{text-align:right}.dv .ax{position:relative;height:24px;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--soft) 0 calc(50% + .5px),transparent 0)}.dv .ax i{position:absolute;height:10px;top:0;background:var(--up);opacity:.4}.dv .ax i+i{top:13px;opacity:1}.dv .ax i.s{background:var(--dn)}.dv span{font-size:14px;color:var(--soft)}
+@media(min-width:641px){#wwpos .mo{display:none}}
+#wwfeed{list-style:none;margin:8px 0 0;padding:0}#wwfeed li{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#wwfeed time{color:var(--soft);font-size:14px;min-width:92px}#wh-watch h3{margin-top:30px}#wh-watch .top h3{margin-top:0}#wh-watch table td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){.dv{grid-template-columns:52px minmax(0,1fr) 88px}.mo{display:block}.dv>span{grid-column:1/-1;grid-row:2}.wh .o{display:none}.wh th,.wh td{padding:9px 6px}}
 </style>
 <section id="whale"><div class="in">
   <div class="top"><h2>巨鯨持有部位</h2><div class="chips" id="whtab"></div></div>
-  <div class="wh" id="wh-inst">
+  <div class="wh" id="wh-watch" hidden>
+    <div class="top"><div><h3>倉位變動監測</h3><p class="note" id="wwat">讀取中</p></div><button type="button" id="wwon">開啟桌面通知</button></div>
+    <p class="note" id="wwmsg">雲端每 15 分鐘檢查一次，偵測到調整會透過 <a href="https://github.com/s910004sam-netizen/Finance1/issues" target="_blank" rel="noopener">GitHub 通知</a>寄出。這一頁開著時，每分鐘檢查一次。</p>
+    <h3>加密巨鯨：前一日與現在</h3>
+    <p class="note">右邊是做多，左邊是做空。淡色是前一日收盤（台北時間 00:00），亮色是現在。都用現在的價格換算，所以差異只反映倉位調整，不含漲跌。</p>
+    <div id="wwcoin"></div>
+    <h3>調整最大的帳戶</h3>
+    <div class="scroll"><table><thead><tr><th>帳戶</th><th>動作</th><th class="o">前一日</th><th class="o">現在</th><th>差異</th></tr></thead><tbody id="wwpos"></tbody></table></div>
+    <h3>最近 7 天的提醒</h3>
+    <ul id="wwfeed"></ul>
+    <h3>華爾街機構：上一季與最新一季</h3>
+    <div class="scroll"><table><thead><tr><th>機構</th><th class="o">持股截至</th><th>加碼最多</th><th>減碼最多</th></tr></thead><tbody id="wwinst"></tbody></table></div>
+    <h3>台股千張大戶：前一週與最新一週</h3>
+    <div id="wwtw"></div>
+    <h3>川普的持股申報</h3>
+    <div id="wwtr" class="note"></div>
+    <p class="note">提醒門檻：變動超過 500 萬美元，而且超過原部位兩成。機構每季、台股大戶每週才公布一次，沒有每日資料，所以是公布當下提醒並和上一期比較。</p>
+  </div>
+  <div class="wh" id="wh-inst" hidden>
     <div class="chips" id="whfund"></div>
     <div class="top"><div><h3 id="whname">讀取中</h3><p id="whsum"></p></div><a id="whsrc" target="_blank" rel="noopener">SEC 原始申報</a></div>
     <div id="whbar"></div>
@@ -570,7 +591,7 @@ const hbar=a=>{const m=Math.max(...a.map(x=>x[1]));return '<div class="hb">'+a.m
 const strip=(a,lg=1)=>`<div class="st" role="img" aria-label="${a.map(x=>x[0]+fmt(x[1],1)+'%').join('，')}">${a.map(x=>x[1]>0?`<i class="${x[2]||''}" style="width:${x[1]}%" title="${x[0]} ${fmt(x[1],1)}%"></i>`:'').join('')}</div>`+(lg?`<p class="lg">${a.map(x=>`<span><i class="${x[2]||''}"></i>${x[0]} ${fmt(x[1],1)}%</span>`).join('')}</p>`:'');
 const share=(r,n)=>{const t=r.reduce((s,x)=>s+x[1],0);return '<h3>持股比例</h3>'+strip([['前 10 大持股',t],['其他 '+(n-r.length).toLocaleString()+' 檔',100-t,'z']])+hbar(r)};
 $('whtbar').innerHTML=`<h3>川普媒體集團（DJT）股權</h3>${strip([['川普信託',22],['其他股東',78,'z']])}<h3 style="margin-top:20px">World Liberty Financial 母公司股權</h3>${strip([['DT Marks Defi',38.25],['其他持有人',61.75,'z']])}<p class="note" style="margin-bottom:20px">其他項目只申報金額區間，無法換算比例，所以不畫圖。</p>`;
-const yi=v=>fmt(v/1e8,Math.abs(v)<1e8?2:1),wan=v=>fmt(v/1e4,0)+' 萬',got={};let tab=load('whale','inst'),fund=load('whfund','berkshire'),key='p',dir=-1,busy=false;
+const yi=v=>fmt(v/1e8,Math.abs(v)<1e8?2:1),wan=v=>fmt(v/1e4,0)+' 萬',got={};let tab=load('whale','watch'),fund=load('whfund','berkshire'),key='p',dir=-1,busy=false;
 $('whtr').innerHTML=TRUMP.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="o">${r[2]}</td></tr>`).join('');
 const inst=()=>{const f=(window.INST||{})[fund],n=FUND.find(x=>x[0]===fund);$('whname').textContent=n[1];
   $('whsrc').href='https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+CIK[fund]+'&type=13F-HR';
@@ -596,8 +617,34 @@ const coin=async()=>{const A=window.WHALES;if(!A?.length){$('whlive').textConten
   const all=P.reduce((s,p)=>s+p.v,0),cs=Object.entries(C).map(([c,x])=>[c,(x.l+x.s)/all*100]).sort((a,b)=>b[1]-a[1]);$('whcbar').innerHTML=hbar([...cs.slice(0,6),['其他',Math.max(0,100-cs.slice(0,6).reduce((s,x)=>s+x[1],0))]].filter(x=>x[1]>.05));
   $('whcoin').innerHTML=Object.entries(C).sort((a,b)=>b[1].l+b[1].s-a[1].l-a[1].s).slice(0,10).map(([c,x])=>{const r=x.l/(x.l+x.s)*100;return `<tr><td><b>${esc(c)}</b></td><td>${wan(x.l)}</td><td>${wan(x.s)}</td><td><span class="ls" role="img" aria-label="做多 ${fmt(r,0)}%"><i style="width:${r}%"></i></span><small>多 ${fmt(r,0)}%</small></td></tr>`}).join('');
   $('whpos').innerHTML=P.sort((a,b)=>b.v-a.v).slice(0,25).map(p=>`<tr><td><a href="https://app.hyperliquid.xyz/explorer/address/${esc(p.u)}" target="_blank" rel="noopener">${esc(p.u.slice(0,6)+'…'+p.u.slice(-4))}</a></td><td class="${p.z>0?'up':'dn'}">${p.z>0?'做多':'做空'} ${esc(p.c)}</td><td>${wan(p.v)}</td><td class="o">${p.l??'－'} 倍</td><td class="o">${p.e.toLocaleString('en-US',{maximumSignificantDigits:6})}</td><td class="${tone(p.g)}">${p.g>0?'+':''}${wan(p.g)}</td></tr>`).join('')};
-const show=async()=>{for(const t of['inst','tw','coin','trump'])$('wh-'+t).hidden=t!==tab;const f={inst:['inst',inst],tw:['holders',tw],coin:['whales',coin]}[tab];if(!f||got[tab])return;got[tab]=1;try{await js(`data/${f[0]}.js`)}catch{}f[1]()};
-pills('whtab',[['inst','華爾街機構'],['tw','台股大戶'],['coin','加密貨幣'],['trump','川普']],v=>v===tab,v=>{tab=v;store('whale',v);show()});
+const usd=v=>Math.abs(v)>=1e8?fmt(Math.abs(v)/1e8,2)+' 億':fmt(Math.abs(v)/1e4,0)+' 萬',sideOf=v=>Math.abs(v)<1e3?'空手':(v>0?'多 ':'空 ')+usd(v),plus=v=>Math.abs(v)<1e3?'不變':(v>0?'+':'-')+usd(v);
+const actOf=(x,y)=>!x?'開倉':!y?'平倉':x<0&&y>0?'翻多':x>0&&y<0?'翻空':Math.abs(y)>Math.abs(x)?'加碼':'減碼',adr=u=>`<a href="https://app.hyperliquid.xyz/explorer/address/${esc(u)}" target="_blank" rel="noopener">${esc(u.slice(0,6)+'…'+u.slice(-4))}</a>`;
+let WS=null,live=null,ref=null,mine=[],timer=0,wbusy=false,bell=false;
+const grab=async list=>{const o={};let i=0;const run=async()=>{while(i<list.length){const u=list[i++];try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'clearinghouseState',user:u}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;o[u]=Object.fromEntries((await r.json()).assetPositions.map(({position:p})=>[p.coin,[+p.szi,+p.positionValue]]))}catch{}}};await Promise.all([1,2,3,4,5].map(run));return o};
+const diff=(a,b)=>{const o=[];for(const c of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[c]||[0,0],y=b[c]||[0,0],px=y[0]?y[1]/Math.abs(y[0]):x[1]/Math.abs(x[0]);if(px)o.push({c,x:x[0]*px,y:y[0]*px,big:Math.abs(y[0]-x[0])*px>=5e6&&Math.abs(y[0]-x[0])>=.2*Math.max(Math.abs(x[0]),Math.abs(y[0]))})}return o};
+const say=e=>e.k==='coin'?`${adr(e.w)} <b>${e.a} ${esc(e.c)}</b> ${sideOf(e.x)} → ${sideOf(e.y)}（<span class="${tone(e.y-e.x)}">${plus(e.y-e.x)}</span>）`:e.k==='inst'?`<b>${esc(FUND.find(f=>f[0]===e.w)?.[1]||e.w)}</b> 公布新季報，持股截至 ${esc(e.c)}`:e.k==='tw'?`<b>${esc(e.c)}（${esc(e.w)}）</b>${e.a} ${e.x}% → ${e.y}%`:`川普相關持股申報 ${esc(e.w)}，${esc(e.c)} 送件`;
+const feed=()=>{const S=WS?.events||[];mine=mine.filter(m=>!S.some(e=>e.w===m.w&&e.c===m.c&&Math.abs(e.t-m.t)<1800));const a=[...mine,...S].sort((x,y)=>y.t-x.t).slice(0,60);
+  $('wwfeed').innerHTML=a.map(e=>`<li><time>${new Date(e.t*1000).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</time><span>${say(e)}</span></li>`).join('')||'<li class="note">監測啟動後還沒有達到門檻的調整</li>'};
+const compare=()=>{if(!WS)return;const now=live||WS.cur,C={},P=[];let n=0;for(const u of WS.list){const a=WS.prev[u],b=now[u]||WS.cur[u];if(!a||!b)continue;n++;for(const d of diff(a,b)){const t=C[d.c]??=[0,0];t[0]+=d.x;t[1]+=d.y;if(Math.abs(d.y-d.x)>=1e5)P.push({u,...d})}}
+  const at=new Date(live?.at||WS.at*1000).toLocaleString('zh-TW',{hour12:false}),miss=WS.list.length-n;
+  $('wwat').textContent=`${live?'即時讀取':'雲端檢查'}：${at}，比對 ${n} 個帳戶`+(miss?`。另有 ${miss} 個成交太頻繁，推算不出前一日部位，隔天起納入`:'');
+  const R=Object.entries(C).map(([c,[x,y]])=>({c,x,y,d:y-x})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,10),m=Math.max(1,...R.flatMap(r=>[Math.abs(r.x),Math.abs(r.y)])),i=v=>`<i class="${v<0?'s':''}" style="width:${Math.abs(v)/m*50}%;${v<0?'right':'left'}:50%"></i>`;
+  $('wwcoin').innerHTML=R.map(r=>`<div class="dv"><b>${esc(r.c)}</b><div class="ax" role="img" aria-label="前一日 ${sideOf(r.x)}，現在 ${sideOf(r.y)}">${i(r.x)}${i(r.y)}</div><span>${sideOf(r.x)} → ${sideOf(r.y)}</span><b class="${Math.abs(r.d)<1e3?'':tone(r.d)}">${plus(r.d)}</b></div>`).join('')||'<p class="note">還沒有可以比較的資料</p>';
+  $('wwpos').innerHTML=P.sort((a,b)=>Math.abs(b.y-b.x)-Math.abs(a.y-a.x)).slice(0,20).map(p=>`<tr><td>${adr(p.u)}</td><td><b>${actOf(p.x,p.y)}</b> ${esc(p.c)}<small class="mo">${sideOf(p.x)} → ${sideOf(p.y)}</small></td><td class="o">${sideOf(p.x)}</td><td class="o">${sideOf(p.y)}</td><td class="${tone(p.y-p.x)}">${plus(p.y-p.x)}</td></tr>`).join('')||'<tr><td colspan="5">今天還沒有超過 10 萬美元的調整</td></tr>'};
+const poll=async()=>{if(wbusy||!WS)return;wbusy=true;const o=await grab(WS.list);wbusy=false;if(!Object.keys(o).length)return;const base=ref||WS.last||{},hit=[];
+  for(const u in o){for(const d of diff(base[u]||o[u],o[u]))if(d.big)hit.push({t:Math.round(Date.now()/1000),k:'coin',w:u,c:d.c,a:actOf(d.x,d.y),x:d.x,y:d.y});base[u]??=o[u];for(const h of hit)if(h.w===u){if(o[u][h.c])base[u][h.c]=o[u][h.c];else delete base[u][h.c]}for(const c in o[u])base[u][c]??=o[u][c]}
+  ref=base;live=o;Object.defineProperty(live,'at',{value:Date.now()});mine=[...hit,...mine];compare();feed();
+  if(hit.length&&bell)try{new Notification(`巨鯨調整 ${hit.length} 筆`,{body:hit.slice(0,4).map(e=>`${e.a} ${e.c}：${sideOf(e.x)} → ${sideOf(e.y)}`).join('\n'),tag:'whale'})}catch{}};
+const state=async()=>{try{const r=await fetch('https://raw.githubusercontent.com/s910004sam-netizen/Finance1/watch/watch.json?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const s=await r.json();if(WS&&WS.day!==s.day)ref=null;WS=s;feed();compare();return true}catch{if(!WS)$('wwat').textContent='監測資料還沒準備好，請幾分鐘後再打開';return false}};
+const rest=async()=>{for(const[k,f]of[['INST','inst'],['HOLDERS','holders']])if(!window[k])try{await js(`data/${f}.js`)}catch{}
+  $('wwinst').innerHTML=FUND.map(([k,n])=>{const f=window.INST?.[k];if(!f)return'';const a=f.pq?f.top.map(([c,v,s,o])=>[c,o==null?v:(s-o)/(s||1)*v,o==null]):[],up=a.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0],dn=[...a.filter(x=>x[1]<0),...(f.pq?f.out.map(x=>[x[0],-x[1],true]):[])].sort((x,y)=>x[1]-y[1])[0],t=(x,w)=>x?`${esc(x[0])}${x[2]?'（'+w+'）':''}<br><span class="${tone(x[1])}">${plus(x[1])}</span>`:'－';return`<tr><td>${n}</td><td class="o">${f.q}</td><td>${t(up,'新增')}</td><td>${t(dn,'出清')}</td></tr>`}).join('');
+  const H=window.HOLDERS,D=H?.dates||[];if(D.length<2)$('wwtw').innerHTML=`<p class="note">目前只有 ${D[0]||'0'} 一週的資料。集保公布下一週後，這裡會列出大戶增減最多的股票並發出提醒。</p>`;
+  else{const r=STOCKS.filter(s=>!s[0].startsWith('0')&&H.h[s[0]]?.at(-1)&&H.h[s[0]].at(-2)).map(s=>{const h=H.h[s[0]];return[s,h.at(-2)[0],h.at(-1)[0],h.at(-1)[0]-h.at(-2)[0]]}).sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])).slice(0,10);$('wwtw').innerHTML=`<div class="scroll"><table><thead><tr><th>股票</th><th>${D.at(-2)}</th><th>${D.at(-1)}</th><th>差異</th></tr></thead><tbody>${r.map(([s,x,y,d])=>`<tr><td>${esc(s[1])} ${s[0]}</td><td>${fmt(x)}%</td><td>${fmt(y)}%</td><td class="${tone(d)}">${d>0?'+':''}${fmt(d)}</td></tr>`).join('')}</tbody></table></div>`}
+  const T=WS?.sec?.trump||[];$('wwtr').innerHTML=(T.length?T.slice(0,5).map(x=>`<a href="https://www.sec.gov/Archives/edgar/data/${x.cik}/${x.acc.replace(/-/g,'')}/" target="_blank" rel="noopener">${esc(x.d)}　${esc(x.form)}</a>`).join('<br>'):'近期沒有新的申報')+'<br>只監測美國證管會的持股申報。加密貨幣與證券明細出自一年一次的財產申報，無法監測。'};
+const watch=async()=>{if(!timer)timer=setInterval(async()=>{if(!bell&&(tab!=='watch'||page!=='whale'||document.hidden))return;await poll();if(Date.now()/1000-(WS?.at||0)>900)state()},60000);if(await state())poll();rest()};
+$('wwon').onclick=async()=>{if(!('Notification'in window)){$('wwmsg').textContent='這個瀏覽器不支援桌面通知，請用 GitHub 通知。';return}bell=await Notification.requestPermission()==='granted';$('wwon').textContent=bell?'桌面通知已開啟':'開啟桌面通知';$('wwon').setAttribute('aria-pressed',bell);if(!bell)$('wwmsg').textContent='瀏覽器沒有允許通知，請到瀏覽器的網站設定開啟。';else{$('wwmsg').textContent='桌面通知只在這個網頁開著時有效，每分鐘檢查一次。關掉網頁後，改由 GitHub 通知提醒。';if(!timer)watch()}};
+const show=async()=>{for(const t of['watch','inst','tw','coin','trump'])$('wh-'+t).hidden=t!==tab;const f={inst:['inst',inst],tw:['holders',tw],coin:['whales',coin]}[tab];if(tab==='watch')return watch();if(!f||got[tab])return;got[tab]=1;try{await js(`data/${f[0]}.js`)}catch{}f[1]()};
+pills('whtab',[['watch','監測提醒'],['inst','華爾街機構'],['tw','台股大戶'],['coin','加密貨幣'],['trump','川普']],v=>v===tab,v=>{tab=v;store('whale',v);show()});
 pills('whfund',FUND,v=>v===fund,v=>{fund=v;store('whfund',v);inst()});
 $('whq').oninput=tw;$('whre').onclick=coin;
 $('whtwt').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){dir=b.dataset.k===key?-dir:-1;key=b.dataset.k;tw()}else{go('chart');pick(b.dataset.s)}};
