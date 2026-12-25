@@ -170,11 +170,12 @@ def institutions():
                 if form == '13F-HR': q.setdefault(rep, (filed, acc))
             qs = sorted(q.items(), reverse=True)[:4]
             for i, (d1, (f1, a1)) in enumerate(qs[:-1]):
-                if old.get(key, {}).get('acc') == a1 and old[key].get('v') == 2: out[key] = old[key]; break
+                if old.get(key, {}).get('acc') == a1 and old[key].get('v') == 3: out[key] = old[key]; break
                 new = filing(cik, a1)
                 if len(new) < 5: continue                # 申請保密的季度只有空表，改看前一季
-                d0, (f0, a0) = qs[i + 1]
-                out[key] = {'v': 2, 'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, 'hold': i, **summarize(new, filing(cik, a0))}; break
+                d0, (f0, a0) = qs[i + 1]; prev = filing(cik, a0)
+                if len(prev) < 5: d0, prev = None, new   # 前一季也保密，不比較增減
+                out[key] = {'v': 3, 'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, 'hold': i, **summarize(new, prev)}; break
             else: raise RuntimeError('近幾季都沒有公開明細')
             good += 1
         except Exception as e:
