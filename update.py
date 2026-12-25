@@ -49,14 +49,17 @@ def merge_prices(rows):
         bar = [d, o, h, l, c, v]
         if chg is not None: prev[code, d] = round(c - chg, 2)   # 官方參考價，除權息日才不會算錯
         s['k'] = sorted([b for b in s['k'] if b[0] != d] + [bar])[-KEEP_PRICE:]
-    index = []
+    index, etf = [], []
     for i, part in shards.items():
         write(f'k{i}.js', f'(window.K??={{}})[{i}]', part)
         for code, s in part.items():
             k = s['k']
+            if code.startswith('00') and len(k) > 1: etf.append([code, s['n'], {b[0]: b[4] for b in k}])
             index.append([code, s['n'], s['m'], i, k[-1][0], k[-1][4], prev.get((code, k[-1][0])) or (k[-2][4] if len(k) > 1 else None), k[-1][5]])
     index.sort()
     write('stocks.js', 'window.STOCKS', index)
+    dates = sorted({d for e in etf for d in e[2]})[-KEEP_FUND:]
+    write('etf.js', 'window.ETFTW', {'dates': dates, 'f': [[c, n, [p.get(d, 0) for d in dates]] for c, n, p in sorted(etf, key=lambda e: e[0])]})
     return len(index)
 
 def twse():
@@ -89,6 +92,24 @@ def merge_funds(texts):
     rows = [[k, x[0], x[1], x[2], [x[3].get(d, 0) for d in dates]] for k, x in sorted(f.items()) if any(d in x[3] for d in dates)]
     write('funds.js', 'window.FUNDS', {'dates': dates, 'f': rows})
     return len(rows)
+
+# ---------- 境外基金（集保結算所：基本資料 11639、淨值 11641，淨值只提供最近幾天，歷史靠每天累積） ----------
+def offshore():
+    rows = lambda i: [{k.strip('\ufeff'): str(v or '').strip() for k, v in r.items()} for r in json.loads(get(f'https://openapi.tdcc.com.tw/v1/opendata/{i}'))]
+    old = read('offshore.js', {'dates': [], 'f': []})
+    f = {x[0]: [x[1:7], dict(p for p in zip(old['dates'], x[7]) if p[1])] for x in old['f']}
+    try: base = {r['基金代碼']: r for r in rows('3-2')}
+    except Exception as e: base = {}; print('  境外基金基本資料失敗', e)
+    for r in rows('3-4'):
+        v, c = num(r['基金淨值(金額)']), r['基金代碼']
+        if not v or not c: continue
+        b, x = base.get(c, {}), f.setdefault(c, [['', '', '', '', '', ''], {}])
+        x[0] = [r['基金名稱'], r['總代理機構'] or x[0][1], r['計價幣別']] + ([b['基金種類'], b['投資區域'], b['風險收益等級']] if b else x[0][3:])
+        x[1][day(r['日期'])] = v
+    dates = sorted({d for x in f.values() for d in x[1]})[-KEEP_FUND:]
+    out = [[c, *x[0], [x[1].get(d, 0) for d in dates]] for c, x in sorted(f.items()) if any(d in x[1] for d in dates)]
+    write('offshore.js', 'window.OFFSHORE', {'dates': dates, 'f': out})
+    return len(out)
 
 # ---------- 新聞索引（只存標題、來源與連結） ----------
 MEDIA = ('udn.com', 'chinatimes.com', 'ctee.com.tw', 'cna.com.tw', 'ltn.com.tw', 'setn.com', 'ustv.com.tw', 'cnyes.com', 'moneydj.com', 'technews.tw',
@@ -226,10 +247,10 @@ def main():
         try: got = job(); rows += got; print(name, len(got), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     if rows: print('股票共', merge_prices(rows), '檔')
-    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
+    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('境外基金', offshore), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
         try: print(name, job(), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     write('meta.js', 'window.META', {'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')})
-    sys.exit(1 if failed == 8 else 0)
+    sys.exit(1 if failed == 9 else 0)
 
 if __name__ == '__main__': main()
