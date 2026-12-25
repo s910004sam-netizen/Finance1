@@ -123,11 +123,11 @@ def news():
 # ---------- 巨鯨：華爾街機構 13F（美國 SEC EDGAR，每季） ----------
 FUNDS_13F = [('berkshire', 1067983), ('bridgewater', 1350694), ('renaissance', 1037389), ('citadel', 1423053), ('point72', 1603466), ('soros', 1029160),
              ('duquesne', 1536411), ('appaloosa', 1656456), ('tiger', 1167483), ('thirdpoint', 1040273), ('ark', 1697748), ('baupost', 1061768), ('norges', 1374170)]
-SEC_UA = 'Finance1 personal site s910004sam-netizen@users.noreply.github.com'
+SEC_UA = 'Finance1 s910004sam-netizen@users.noreply.github.com'
 
 def sec(url):
     time.sleep(0.4)                              # SEC 上限為每秒 10 次，這裡放慢很多
-    return get(url, ua=SEC_UA)
+    return get(url, tries=2, ua=SEC_UA)
 
 def parse_13f(xml):
     """回傳 {(CUSIP, 選擇權類別): [公司, 市值(美元), 股數]}"""
@@ -154,18 +154,19 @@ def summarize(new, old):
             'out': [[v[0], round(v[1])] for c, v in sorted(prev.items(), key=lambda x: -x[1][1]) if c not in stock][:6]}
 
 def institutions():
-    old, out, bad = read('inst.js', {}), {}, 0
+    old, out, bad, good, end = read('inst.js', {}), {}, 0, 0, time.time() + 300
     for key, cik in FUNDS_13F:
         try:
+            if time.time() > end or (bad >= 3 and not good): raise RuntimeError('略過，保留舊資料')
             r = json.loads(sec(f'https://data.sec.gov/submissions/CIK{cik:010d}.json'))['filings']['recent']
             q = {}
             for form, rep, filed, acc in zip(r['form'], r['reportDate'], r['filingDate'], r['accessionNumber']):
                 if form == '13F-HR': q.setdefault(rep, (filed, acc))
             (d1, (f1, a1)), (d0, (f0, a0)) = sorted(q.items(), reverse=True)[:2]
-            if old.get(key, {}).get('acc') == a1: out[key] = old[key]; continue
-            out[key] = {'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, **summarize(filing(cik, a1), filing(cik, a0))}
+            if old.get(key, {}).get('acc') == a1: out[key] = old[key]; good += 1; continue
+            out[key] = {'acc': a1, 'cik': cik, 'q': d1, 'pq': d0, 'filed': f1, **summarize(filing(cik, a1), filing(cik, a0))}; good += 1
         except Exception as e:
-            bad += 1; print('  ', key, '失敗', e)
+            bad += 1; print('  ', key, '失敗', e, re.sub(r'<[^>]+>|\s+', ' ', e.read().decode('utf-8', 'ignore'))[:400] if hasattr(e, 'read') else '', flush=True)
             if key in old: out[key] = old[key]
     if not out: raise RuntimeError('沒有取得任何機構資料')
     write('inst.js', 'window.INST', out)
@@ -193,14 +194,15 @@ def holders(text=None):
 # ---------- 巨鯨：加密貨幣（Hyperliquid 公開帳戶；部位由網頁即時讀取） ----------
 def whales():
     rows = json.loads(get('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard'))['leaderboardRows']
-    out = []
-    for r in sorted(rows, key=lambda r: -float(r['accountValue'])):
-        try: st = json.loads(get('https://api.hyperliquid.xyz/info', data={'type': 'clearinghouseState', 'user': r['ethAddress']}))
+    live = [r for r in rows if float(dict(r['windowPerformances'])['month']['vlm']) > 0]
+    size, end = {}, time.time() + 180
+    for r in sorted(live, key=lambda r: -float(r['accountValue']))[:160]:   # 本月有交易、資產最大的 160 個帳戶
+        if time.time() > end: break
+        try: st = json.loads(get('https://api.hyperliquid.xyz/info', tries=1, data={'type': 'clearinghouseState', 'user': r['ethAddress']}))
         except Exception: continue
-        time.sleep(0.15)
-        if float(st['marginSummary']['totalNtlPos']) < 1e6: continue
-        out.append(r['ethAddress'])
-        if len(out) == 40: break
+        time.sleep(0.12)
+        size[r['ethAddress']] = float(st['marginSummary']['totalNtlPos'])
+    out = [u for u in sorted(size, key=size.get, reverse=True) if size[u] >= 1e6][:40]
     if len(out) < 5: raise RuntimeError('大戶名單太少，保留舊資料')
     write('whales.js', 'window.WHALES', out)
     return len(out)
