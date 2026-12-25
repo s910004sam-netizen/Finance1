@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
-<title>我的財經總部</title>
+<title>庭亦VIP</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#0b1a24;--soft:#4d6272;--line:#cfdbe3;--panel:#f1f6f9;--field:#0a2f45;--on:#eef7fc;--onsoft:#8fa9ba;--mark:#ffb020;--link:#0068a6;--up:#cf222e;--dn:#0a7a4b}
@@ -55,7 +55,7 @@ nav a:hover{color:var(--link)}nav a[aria-current]{color:var(--link);box-shadow:i
 </style>
 <header>
   <div class="in head">
-    <div><h1 id="name">我的財經總部</h1><p id="date"></p></div>
+    <div><h1 id="name">庭亦VIP</h1><p id="date"></p></div>
     <div id="clocks"></div>
   </div>
   <div id="tape"></div>
@@ -343,7 +343,7 @@ addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('
 if(location.hash)go(location.hash.slice(1));else document.querySelector('nav a').setAttribute('aria-current','page');
 
 /* ---------- 頁首 ---------- */
-$('name').textContent=document.title=$('sn').value=load('name','我的財經總部');
+$('name').textContent=document.title=$('sn').value=load('name','庭亦VIP');
 const CITY=[['台北','Asia/Taipei',540,810],['東京','Asia/Tokyo',540,930],['倫敦','Europe/London',480,990],['紐約','America/New_York',570,960]];
 const tick=()=>{const n=new Date();
   $('date').textContent=n.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
