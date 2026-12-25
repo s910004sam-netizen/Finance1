@@ -148,6 +148,107 @@ def dividends():
     write('div.js', 'window.DIV', out)
     return len(out)
 
+# ---------- 個股體檢：{代號: [產業, 本益比, 殖利率%, 淨值比, 累計EPS, 營益率%, 淨利率%, 月營收(億), 月增%, 年增%, 累計年增%, 融資張, 前日融資張, 融券張, 最近股利期別, 最近現金股利]} ----------
+TW, TP = 'https://openapi.twse.com.tw/v1/', 'https://www.tpex.org.tw/openapi/v1/'
+def rows(url): return json.loads(get(url))
+def two(x): return None if x is None else round(x, 2)
+
+def fundamentals():
+    old = read('base.js', {}); prev = old.get('s', {}); out = {}; info = {k: old.get(k) for k in ('d', 'q', 'ym')}; bad = 0
+    def put(code, i, *vals):
+        if CODE.match(code): out.setdefault(code, [None] * 16)[i:i + len(vals)] = vals
+    def ratio(a, b): return round(a / b * 100, 1) if a is not None and b else None
+    def pe_l():
+        for r in rows(TW + 'exchangeReport/BWIBBU_ALL'): put(r['Code'], 1, num(r['PEratio']) or None, num(r['DividendYield']), num(r['PBratio']) or None); info['d'] = day(r['Date'])
+    def pe_o():
+        for r in rows(TP + 'tpex_mainboard_peratio_analysis'): put(r['SecuritiesCompanyCode'], 1, num(r['PriceEarningRatio']) or None, num(r['YieldRatio']), num(r['PriceBookRatio']) or None)
+    def eps(url):
+        for r in rows(url):
+            c = r.get('公司代號') or r['SecuritiesCompanyCode']; rev, op, net = num(r['營業收入']), num(r['營業利益']), num(r['稅後淨利'])
+            put(c, 0, r['產業別']); put(c, 4, num(r.get('基本每股盈餘(元)', r.get('基本每股盈餘'))), ratio(op, rev), ratio(net, rev)); info['q'] = f"{int(r.get('年度') or r['Year']) + 1911} 年前 {r['季別']} 季"
+    def rev(url):
+        for r in rows(url):
+            put(r['公司代號'], 0, r['產業別']); put(r['公司代號'], 7, two((num(r['營業收入-當月營收']) or 0) / 1e5), two(num(r['營業收入-上月比較增減(%)'])), two(num(r['營業收入-去年同月增減(%)'])), two(num(r['累計營業收入-前期比較增減(%)'])))
+            info['ym'] = f"{int(r['資料年月'][:-2]) + 1911}-{r['資料年月'][-2:]}"
+    def mg_l():
+        for r in rows(TW + 'exchangeReport/MI_MARGN'): put(r['股票代號'], 11, num(r['融資今日餘額']) or 0, num(r['融資前日餘額']) or 0, num(r['融券今日餘額']) or 0)
+    def mg_o():
+        for r in rows(TP + 'tpex_mainboard_margin_balance'): put(r['SecuritiesCompanyCode'], 11, num(r['MarginPurchaseBalance']) or 0, num(r['MarginPurchaseBalancePreviousDay']) or 0, num(r['ShortSaleBalance']) or 0)
+    def dv():
+        best = {}
+        for r in rows(TW + 'opendata/t187ap45_L'):
+            when = str(r.get('董事會（擬議）股利分派日') or ''); cash = sum(num(v) or 0 for k, v in r.items() if k.startswith('股東配發') and '(元/股)' in k and '配股' not in k)
+            if when > best.get(r['公司代號'], ('',))[0]: best[r['公司代號']] = (when, f"{int(r['股利年度']) + 1911} {r['股利所屬年(季)度']}", round(cash, 4))
+        for c, (_, label, cash) in best.items(): put(c, 14, label, cash)
+    n = 0
+    for name, job, idx, keep in (('本益比-上市', pe_l, (1, 2, 3), 'TWSE'), ('本益比-上櫃', pe_o, (1, 2, 3), 'TPEX'), ('EPS-上市', lambda: eps(TW + 'opendata/t187ap14_L'), (0, 4, 5, 6), 'TWSE'), ('EPS-上櫃', lambda: eps(TP + 'mopsfin_t187ap14_O'), (0, 4, 5, 6), 'TPEX'),
+                           ('營收-上市', lambda: rev(TW + 'opendata/t187ap05_L'), (0, 7, 8, 9, 10), 'TWSE'), ('營收-上櫃', lambda: rev(TP + 'mopsfin_t187ap05_O'), (0, 7, 8, 9, 10), 'TPEX'), ('融資券-上市', mg_l, (11, 12, 13), 'TWSE'), ('融資券-上櫃', mg_o, (11, 12, 13), 'TPEX'), ('股利-上市', dv, (14, 15), 'TWSE')):
+        try: job(); n += 1
+        except Exception as e:
+            print('  ', name, '失敗，保留舊資料：', e)
+            for c, a in prev.items():                      # 這個來源沒讀到，就沿用上次的欄位
+                for i in idx:
+                    if out.setdefault(c, [None] * 16)[i] is None: out[c][i] = a[i]
+    if not n: raise RuntimeError('全部來源失敗')
+    write('base.js', 'window.BASE', {**info, 's': {c: a for c, a in sorted(out.items()) if any(x is not None for x in a[:11])}, 'm': {c: a[11:14] for c, a in out.items() if not any(x is not None for x in a[:11]) and (a[11] or a[13])}})
+    return len(out)
+
+# ---------- 除權息、休市日、風險註記、大盤成交值 ----------
+def events():
+    old = read('ex.js', {}); out = dict(old); n = 0; today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
+    def ex():
+        a = [[day(r['Date']), r['Code'], r['Name'], r['Exdividend'], num(r['CashDividend']) or None] for r in rows(TW + 'exchangeReport/TWT48U_ALL')]
+        a += [[day(r['ExRrightsExDividendDate']), r['SecuritiesCompanyCode'], r['CompanyName'], r['ExRrightsExDividend'].replace('除', ''), num(r['CashDividend']) or None] for r in rows(TP + 'tpex_exright_prepost')]
+        out['x'] = sorted(x for x in a if x[0] >= today)
+    def hol(): out['h'] = [[day(r['Date']), r['Name'].strip()] for r in rows(TW + 'holidaySchedule/holidaySchedule') if not re.search('開始交易|最後交易', r['Name'])]
+    def risk():
+        k = {}
+        for r in rows(TW + 'announcement/notice') + rows(TP + 'tpex_trading_warning_information'):
+            c = r.get('Code') or r.get('SecuritiesCompanyCode')
+            if c: k[c] = ['注意', re.sub(r'\s+', ' ', r.get('TradingInfoForAttention') or r.get('TradingInformation') or '')[:160]]
+        for r in rows(TW + 'exchangeReport/TWT85U'): k[r['Code']] = ['變更交易', '須先收足款券，流動性較低']
+        for r in rows(TW + 'announcement/punish') + rows(TP + 'tpex_disposal_information'):
+            c = r.get('Code') or r.get('SecuritiesCompanyCode'); ds = re.findall(r'\d{3}/?\d{2}/?\d{2}', r.get('DispositionPeriod') or '')
+            if c and ds and day(ds[-1]) >= today: k[c] = ['處置', f'{day(ds[0])} 到 {day(ds[-1])}，分盤撮合，可能要先收款券']
+        out['r'] = k
+    def turn():
+        t = dict(map(tuple, old.get('t', []))); t.update({day(r['Date']): round(num(r['TradeValue']) / 1e8) for r in rows(TW + 'exchangeReport/FMTQIK')}); out['t'] = [list(x) for x in sorted(t.items())[-120:]]
+    for name, job in (('除權息', ex), ('休市日', hol), ('注意處置', risk), ('成交值', turn)):
+        try: job(); n += 1
+        except Exception as e: print('  ', name, '失敗，保留舊資料：', e)
+    if not n: raise RuntimeError('全部來源失敗')
+    write('ex.js', 'window.EXD', out)
+    return len(out.get('x', []))
+
+# ---------- 利率與通膨：美國財政部、紐約聯準銀行、美國勞工統計局、中央銀行 ----------
+def rates():
+    out = read('rate.js', {}); n = 0; year = dt.date.today().year
+    def ust():
+        a = []
+        for y in (year - 1, year): a += list(csv.DictReader(io.StringIO(get(f'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv'))))
+        cols = [('1 Mo', '1 月'), ('3 Mo', '3 月'), ('6 Mo', '6 月'), ('1 Yr', '1 年'), ('2 Yr', '2 年'), ('3 Yr', '3 年'), ('5 Yr', '5 年'), ('7 Yr', '7 年'), ('10 Yr', '10 年'), ('20 Yr', '20 年'), ('30 Yr', '30 年')]
+        a = sorted((dt.datetime.strptime(r['Date'], '%m/%d/%Y').date().isoformat(), [num(r.get(c)) for c, _ in cols]) for r in a)
+        if len(a) < 2: raise RuntimeError('沒有殖利率資料')
+        ago = lambda d: [x for x in a if x[0] <= (dt.date.fromisoformat(a[-1][0]) - dt.timedelta(days=d)).isoformat()]
+        out['ust'] = {'k': [t for _, t in cols], 'v': [list(x) for x in (a[-1], (ago(30) or a)[-1], (ago(365) or a)[-1 if ago(365) else 0])], 'p': a[-2][1]}
+    def fed():
+        r = json.loads(get('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json'))['refRates'][0]; out['fed'] = [r['effectiveDate'], r['targetRateFrom'], r['targetRateTo'], r['percentRate']]
+    def bls(key, sid):
+        d = [(f"{x['year']}-{x['period'][1:]}", num(x['value'])) for x in json.loads(get('https://api.bls.gov/publicAPI/v1/timeseries/data/' + sid))['Results']['series'][0]['data'] if x['period'] != 'M13' and num(x['value'])]
+        d.sort(); m = dict(d); z = d[-1]
+        if key == 'job': out['job'] = list(z); return
+        b = m.get(f'{int(z[0][:4]) - 1}{z[0][4:]}')
+        if not b: raise RuntimeError('缺去年同月')
+        out['cpi'] = [z[0], round((z[1] / b - 1) * 100, 1)]
+    def cbc():
+        t = re.sub(r'<[^>]+>', ' ', get('https://www.cbc.gov.tw/tw/lp-370-1.html')); r = re.search(r'(20\d\d)/(\d{1,2})/(\d{1,2})\s+(\d\.\d+)\s+(\d\.\d+|\d)\s', t); out['cbc'] = [f'{r[1]}-{int(r[2]):02d}-{int(r[3]):02d}', float(r[4])]
+    for name, job in (('美債殖利率', ust), ('聯邦基金利率', fed), ('美國 CPI', lambda: bls('cpi', 'CUUR0000SA0')), ('美國失業率', lambda: bls('job', 'LNS14000000')), ('重貼現率', cbc)):
+        try: job(); n += 1
+        except Exception as e: print('  ', name, '失敗，保留舊資料：', e)
+    if not n: raise RuntimeError('全部來源失敗')
+    write('rate.js', 'window.RATE', out)
+    return n
+
 # ---------- 新聞索引（只存標題、來源與連結） ----------
 MEDIA = ('udn.com', 'chinatimes.com', 'ctee.com.tw', 'cna.com.tw', 'ltn.com.tw', 'setn.com', 'ustv.com.tw', 'cnyes.com', 'moneydj.com', 'technews.tw',
          'businesstoday.com.tw', 'businessweekly.com.tw', 'cw.com.tw', 'ettoday.net', 'tvbs.com.tw', 'taipeitimes.com', 'focustaiwan.tw', 'digitimes.com',
@@ -291,10 +392,10 @@ def main():
         try: got = job(); rows += got; print(name, len(got), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     if rows: print('股票共', merge_prices(rows), '檔')
-    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('境外基金', offshore), ('境外配息', dividends), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
+    for name, job in (('基金', lambda: merge_funds([get('https://www.sitca.org.tw/MemberK0000/F/03/nav.csv')])), ('境外基金', offshore), ('境外配息', dividends), ('個股體檢', fundamentals), ('除權息與註記', events), ('利率通膨', rates), ('新聞', news), ('機構 13F', institutions), ('台股大戶', holders), ('加密巨鯨', whales)):
         try: print(name, job(), '筆')
         except Exception as e: failed += 1; print(name, '失敗：', e)
     write('meta.js', 'window.META', {'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')})
-    sys.exit(1 if failed == 10 else 0)
+    sys.exit(1 if failed == 13 else 0)
 
 if __name__ == '__main__': main()
