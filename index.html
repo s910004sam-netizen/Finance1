@@ -187,7 +187,17 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 @media(max-width:1000px){.fund{grid-template-columns:minmax(0,1fr)}#compare{height:440px}}
 </style>
 <section id="fund"><div class="in">
-  <div class="top"><h2>基金與 ETF 績效</h2></div>
+  <div class="top"><h2>基金與 ETF</h2></div>
+  <div id="fsearch">
+    <div class="ffil"><div class="chips" id="fact"></div><div class="chips" id="fmkt"></div></div>
+    <div class="ffil"><label>類別<select id="ftype"></select></label><label>投信或總代理<select id="fco"></select></label><label class="gr">搜尋<input id="fq" type="search" placeholder="基金名稱或代號，例：安聯 科技"></label></div>
+    <p class="note" id="fnote">讀取中</p>
+    <div id="fcmp" hidden><div class="top"><h3>比較漲跌幅</h3><button type="button" id="fclr">清除比較</button></div><svg id="fsvg" role="img" aria-label="所選基金的漲跌幅走勢"></svg><div id="fleg"></div></div>
+    <div class="scroll"><table id="ftab"><thead><tr><th>基金</th><th>最新淨值</th><th class="o">走勢</th><th><button type="button" data-k="d">日漲跌</button></th><th class="o"><button type="button" data-k="w">近五日</button></th><th><button type="button" data-k="p">近一月</button></th><th></th></tr></thead><tbody id="fout"></tbody></table></div>
+    <button type="button" id="fmore" hidden>再顯示 50 檔</button>
+    <p class="note" style="margin-top:12px">被動型指追蹤指數的基金和 ETF，其餘列為主動型。官方資料沒有這個欄位，主動、被動和境內基金的類別是依基金名稱判讀。同一檔基金的不同幣別、配息級別分開列。報酬不含配息，配息型會被低估；ETF 以收盤價計算。來源：金管會證期局、投信投顧公會、集保結算所、證交所、櫃買中心（政府資料開放授權條款第 1 版）。</p>
+  </div>
+  <h3 class="fh">美國 ETF 比較與個人紀錄</h3>
   <div class="fund">
     <div>
       <div class="pair"><label>主要標的<select id="ea"></select></label><label>比較對象<select id="eb"></select></label></div>
@@ -196,7 +206,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     </div>
     <div>
       <h3>我的基金紀錄</h3>
-      <p class="note">從下方查詢帶入，或自行輸入。資料只存在這台裝置的瀏覽器。</p>
+      <p class="note">在上方按「記錄」帶入，或自行輸入。資料只存在這台裝置的瀏覽器。</p>
       <form id="nav-form">
         <label>基金名稱<input id="fn" required maxlength="60"></label>
         <label>起始日<input id="fd" type="date" required></label>
@@ -210,16 +220,13 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     </div>
   </div>
   <style>
-  #fsearch{margin-top:40px}#fq{width:min(420px,100%)}
+  #fsearch{margin-bottom:44px}.fh{font-size:22px;margin-bottom:14px}.ffil{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:14px;align-items:end}.ffil .gr{flex:1 1 220px;max-width:420px}#fco{max-width:min(300px,80vw)}#fnote{margin:4px 0 12px}#fmore{margin-top:16px;width:100%}
+  #fcmp{border:1px solid var(--line);padding:16px;margin-bottom:20px}#fsvg{width:100%;height:260px;display:block}#fsvg text{fill:var(--soft);font-size:12px}#fleg p{display:flex;gap:10px;align-items:center;font-size:14px;padding:3px 0}#fleg i{flex:none;width:18px;height:3px}#fleg b{margin-left:auto}
+  #ftab .act{display:inline-flex;gap:6px}#ftab td .k{border:0;background:none;padding:0;min-height:30px;color:var(--link);font-weight:700;text-align:left}#ftab .tg{color:var(--link)}
   #ftab th button{border:0;background:none;padding:0;color:var(--soft);font-weight:500}#ftab th button[aria-pressed=true]{color:var(--link);font-weight:700;background:none}
   #ftab td svg{width:120px;height:32px;display:block;margin-left:auto}#ftab td path{fill:none;stroke:var(--link);stroke-width:1.5}
-  @media(max-width:700px){#ftab .o{display:none}#ftab td button{padding:0 8px}}
+  @media(max-width:700px){#ftab .o{display:none}#ftab td button{padding:0 8px}#ftab td .k{padding:0}#ftab tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#ftab td,#ftab th{border:0;padding:4px 6px}#ftab td:first-child{grid-column:1/-1}#ftab th:first-child{display:none}#ftab th:last-child{width:116px}}
   </style>
-  <div id="fsearch">
-    <div class="top"><div><h3>台灣境內基金淨值查詢</h3><p class="note" id="fnote">讀取中</p></div><input id="fq" type="search" placeholder="輸入基金或投信名稱，例：安聯台灣科技" aria-label="搜尋基金"></div>
-    <div class="scroll"><table id="ftab"><thead><tr><th>基金</th><th>最新淨值</th><th class="o">走勢</th><th><button type="button" data-k="d">日漲跌</button></th><th class="o"><button type="button" data-k="w">近五日</button></th><th><button type="button" data-k="p">全期間</button></th><th></th></tr></thead><tbody id="fout"></tbody></table></div>
-    <p class="note" style="margin-top:8px">以淨值計算，不含配息，配息型基金的報酬會被低估。來源：金管會證期局、投信投顧公會（政府資料開放授權條款第 1 版）。</p>
-  </div>
 </div></section>
 
 <style>
@@ -282,7 +289,7 @@ footer{background:#000;border-top:1px solid #1d2c38;color:#8fa9ba;padding:28px 0
 </div></section>
 <footer><div class="in">
   <p>行情、圖表與行事曆由 <a href="https://tw.tradingview.com/" target="_blank" rel="noopener">TradingView</a> 提供，股票報價可能延遲。新聞標題的著作權屬各媒體，新聞索引來自 <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">The GDELT Project</a>。</p>
-  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值、集保戶股權分散表。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data，機構持股來自美國證管會 EDGAR，加密貨幣部位來自 Hyperliquid 公開 API。</p>
+  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值、集保戶股權分散表、境外基金基本資料與淨值。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data，機構持股來自美國證管會 EDGAR，加密貨幣部位來自 Hyperliquid 公開 API。</p>
   <p>內容僅供個人參考，不構成投資建議。</p>
 </div></footer>
 
@@ -316,7 +323,7 @@ const TOPICS=[
  ['加密與數位貨幣',/比特幣|以太|加密|數位貨幣|穩定幣|bitcoin|crypto|ether\b|stablecoin|CBDC/i],
  ['能源與原物料',/油價|原油|黃金|天然氣|\boil\b|\bgold\b|energy|\bgas\b/i],
  ['房市',/房市|房價|房貸|不動產|housing|mortgage|real estate|\bhomes?\b/i]];
-const ETFS=[['AMEX:SPY','SPY 標普 500'],['AMEX:VOO','VOO 標普 500'],['NASDAQ:QQQ','QQQ 那斯達克 100'],['AMEX:VT','VT 全球股票'],['AMEX:EWT','EWT 台灣'],['NASDAQ:SOXX','SOXX 半導體'],['NASDAQ:TLT','TLT 美國長債'],['AMEX:GLD','GLD 黃金']];
+const ETFG=[['被動：美股大盤與因子',['AMEX:SPY 標普 500','AMEX:VOO 標普 500','AMEX:IVV 標普 500','AMEX:VTI 美國整體股市','NASDAQ:QQQ 那斯達克 100','AMEX:DIA 道瓊 30','AMEX:IWM 羅素 2000 小型股','AMEX:VUG 成長股','AMEX:VTV 價值股','AMEX:SCHD 高股息','AMEX:VIG 股利成長']],['被動：產業',['NASDAQ:SOXX 半導體','NASDAQ:SMH 半導體','AMEX:XLK 科技','AMEX:XLF 金融','AMEX:XLV 醫療','AMEX:XLE 能源']],['被動：全球與單一國家',['AMEX:VT 全球股票','AMEX:VEA 已開發市場','AMEX:VWO 新興市場','AMEX:VGK 歐洲','AMEX:EWT 台灣','AMEX:EWJ 日本','CBOE:INDA 印度','AMEX:FXI 中國大型股']],['被動：債券',['NASDAQ:BND 美國整體債券','AMEX:AGG 美國整體債券','NASDAQ:TLT 美國長債','NASDAQ:IEF 美國中期公債','NASDAQ:SHY 美國短債','AMEX:LQD 投資級公司債','AMEX:HYG 非投資等級債']],['被動：商品與比特幣',['AMEX:GLD 黃金','AMEX:SLV 白銀','AMEX:USO 原油','NASDAQ:IBIT 比特幣']],['主動：股票',['CBOE:ARKK 方舟創新','CBOE:ARKW 方舟次世代網路','CBOE:ARKG 方舟基因','AMEX:JEPI 摩根股票溢價收益','NASDAQ:JEPQ 摩根那斯達克溢價收益','AMEX:DFAC Dimensional 美國核心','AMEX:CGDV 資本集團股利價值','AMEX:AVUV Avantis 小型價值','AMEX:DIVO 股利增強收益','AMEX:TCAF 普徠仕資本增值']],['主動：債券',['AMEX:JPST 摩根超短期收益','AMEX:MINT PIMCO 超短期','AMEX:JAAA 駿利 AAA 級 CLO']]].map(([g,a])=>[g,a.map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(x.indexOf(':')+1)]})]),ETFS=ETFG.flatMap(g=>g[1]);
 
 /* ---------- TradingView 元件 ---------- */
 let dark=load('night',true);
@@ -498,7 +505,7 @@ pills('levels',[['1','只看重要'],['0,1','中等以上'],['-1,0,1','全部']]
 widget('events','events',()=>({importanceFilter:level,countryFilter:[...lands].join(',')}));
 
 /* ---------- 基金 ---------- */
-for(const [id,d] of [['ea','AMEX:SPY'],['eb','AMEX:EWT']]){$(id).innerHTML=ETFS.map(([s,n])=>`<option value="${s}">${n}</option>`).join('');$(id).value=load(id,d);$(id).onchange=()=>{store(id,$(id).value);redraw('compare')}}
+for(const [id,d] of [['ea','AMEX:SPY'],['eb','AMEX:EWT']]){$(id).innerHTML=ETFG.map(([g,a])=>`<optgroup label="${g}">${a.map(([s,n])=>`<option value="${s}">${n}</option>`).join('')}</optgroup>`).join('');$(id).value=load(id,d);$(id).onchange=()=>{store(id,$(id).value);redraw('compare')}}
 widget('compare','symbol-overview',()=>{const a=$('ea').value,b=$('eb').value;return{symbols:[[ETFS.find(e=>e[0]===a)[1],a+'|60M']],scaleMode:'Percentage',chartType:'line',lineWidth:2,color:'#2aa5dc',lineColor:'#2aa5dc',dateRanges:['12m|1D','60m|1W','all|1M'],...(a!==b&&{compareSymbol:{symbol:b,lineColor:'#ffb020',lineWidth:2}})}});
 let funds=load('funds',[]);
 const pct=x=>(x>0?'+':'')+(x*100).toFixed(2)+'%';
@@ -509,22 +516,44 @@ $('frows').onclick=e=>{const b=e.target.closest('button');if(b){funds=funds.filt
 const now=new Date();$('fd').max=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 showFunds();
 
-/* ---------- 境內基金查詢 ---------- */
-let FU=[],fsort=null;
-const showSearch=()=>{const q=$('fq').value.trim().split(/\s+/).filter(Boolean);let a=FU;if(q.length)a=a.filter(f=>q.every(w=>f.n.includes(w)||f.co.includes(w)));else if(!fsort)a=a.filter(f=>f.n.includes('台灣科技')||f.n.includes('元大台灣卓越50'));
-  if(fsort)a=a.filter(f=>f[fsort]!=null).sort((x,y)=>y[fsort]-x[fsort]);
+/* ---------- 基金總覽 ---------- */
+const HUE=['#3987e5','#d95926','#199e70','#c98500','#d55181'],TYPES=['股票及其他','債券','平衡與多重資產','組合','貨幣市場','商品期貨','槓桿與反向'];
+let FU=[],FM=new Map(),fsort=null,fact='',fmkt='',fshow=50,cmp=[];
+const typeOf=n=>/貨幣市場/.test(n)?4:/組合/.test(n)?3:/平衡|多重資產|目標|多元/.test(n)?2:/債|票券/.test(n)?1:0;
+const mon=v=>{const t=new Date(v.at(-1)[0]);t.setUTCDate(t.getUTCDate()-30);const k=t.toISOString().slice(0,10),b=v.filter(x=>x[0]<=k).at(-1);return b?(v.at(-1)[1]/b[1]-1)*100:null};
+const addFunds=(dates,rows)=>{for(const{nav,...r}of rows){const v=nav.map((x,i)=>[dates[i],x]).filter(x=>x[1]);if(!v.length)continue;const g=k=>v.length>k?(v.at(-1)[1]/v.at(-1-k)[1]-1)*100:null;const f={d:g(1),w:g(5),p:mon(v),...r,v};f.q=(f.id+' '+f.n+' '+f.co).toLowerCase();FU.push(f);FM.set(f.id,f)}};
+const pick2=()=>{const q=$('fq').value.toLowerCase().trim().split(/\s+/).filter(Boolean),t=$('ftype').value,c=$('fco').value;let a=FU.filter(f=>(!fact||f.a===fact)&&(!fmkt||f.m===fmkt)&&(t===''||f.t===+t)&&(!c||f.co===c)&&q.every(w=>f.q.includes(w)));if(fsort)a=a.filter(f=>f[fsort]!=null).sort((x,y)=>y[fsort]-x[fsort]);return a};
+const showSearch=()=>{const a=pick2(),n=k=>a.filter(f=>f.a===k).length.toLocaleString();
+  $('fnote').textContent=`符合 ${a.length.toLocaleString()} 檔：主動型 ${n('主動')}、被動型 ${n('被動')}`;
   for(const b of $('ftab').querySelectorAll('th button'))b.setAttribute('aria-pressed',b.dataset.k===fsort);
-  const pc=x=>x==null?'<td>無</td>':`<td class="${tone(x)}">${x>0?'+':''}${x.toFixed(2)}%</td>`;
-  $('fout').innerHTML=a.slice(0,40).map(f=>{const v=f.v.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),d=v.map((y,i)=>`${i?'L':'M'}${(i/Math.max(1,v.length-1)*118+1).toFixed(1)} ${(30-(y-lo)/(hi-lo||1)*28).toFixed(1)}`).join('');
-    return`<tr><td>${esc(f.n)}<br><span class="note">${esc(f.co)}，${esc(f.c)}</span></td><td>${v.at(-1).toLocaleString('zh-TW',{maximumFractionDigits:4})}<br><span class="note">${f.v.at(-1)[0].slice(5)}</span></td><td class="o"><svg viewBox="0 0 120 32" aria-hidden="true"><path d="${d}"/></svg></td>${pc(f.d)}${pc(f.w).replace('<td','<td data-o').replace('data-o class="','class="o ').replace('data-o>','class="o">')}${pc(f.p)}<td><button type="button" data-f="${esc(f.id)}">帶入</button></td></tr>`}).join('')||'<tr><td colspan="7">找不到符合的基金</td></tr>';
-  if(a.length>40)$('fout').insertAdjacentHTML('beforeend',`<tr><td colspan="7" class="note">共 ${a.length} 檔，只列前 40 檔，請再輸入關鍵字縮小範圍</td></tr>`)};
-const fundEye=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;fundEye.disconnect();try{await js('data/funds.js')}catch{$('fnote').textContent='基金檔讀取失敗，請確認 data 資料夾和 index.html 放在一起';return}
-  const{dates,f}=window.FUNDS;FU=f.map(([id,n,co,c,nav])=>{const v=nav.map((x,i)=>[dates[i],x]).filter(x=>x[1]),g=k=>v.length>k?(v.at(-1)[1]/v.at(-1-k)[1]-1)*100:null;return{id,n,co,c,v,d:g(1),w:g(5),p:v.length>1?g(v.length-1):null}}).filter(x=>x.v.length);
-  $('fnote').textContent=`${FU.length.toLocaleString()} 檔基金級別，資料期間 ${dates[0]} 至 ${dates.at(-1)}`;showSearch()},{rootMargin:'600px'});
+  const pc=(x,o)=>x==null?`<td class="${o||''}">－</td>`:`<td class="${o||''} ${tone(x)}">${x>0?'+':''}${x.toFixed(2)}%</td>`;
+  $('fout').innerHTML=a.slice(0,fshow).map(f=>{const v=f.v.slice(-30).map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),d=v.map((y,i)=>`${i?'L':'M'}${(i/Math.max(1,v.length-1)*118+1).toFixed(1)} ${(30-(y-lo)/(hi-lo||1)*28).toFixed(1)}`).join(''),on=cmp.includes(f.id);
+    return`<tr><td>${f.m==='etf'?`<button type="button" class="k" data-s="${f.sy}">${f.id} ${esc(f.n)}</button>`:esc(f.n)}<br><span class="note"><span class="tg">${f.a}型</span>　${esc([f.co,f.c,f.x].filter(Boolean).join('，'))}</span></td><td>${v.at(-1).toLocaleString('zh-TW',{maximumFractionDigits:4})}<br><span class="note">${f.v.at(-1)[0].slice(5)}</span></td><td class="o"><svg viewBox="0 0 120 32" aria-hidden="true"><path d="${d}"/></svg></td>${pc(f.d)}${pc(f.w,'o')}${pc(f.p)}<td><span class="act"><button type="button" data-c="${esc(f.id)}" aria-pressed="${on}">比較</button><button type="button" data-f="${esc(f.id)}">記錄</button></span></td></tr>`}).join('')||'<tr><td colspan="7">找不到符合的基金，請放寬條件</td></tr>';
+  $('fmore').hidden=a.length<=fshow};
+const drawCmp=at=>{const F=cmp.map(i=>FM.get(i)).filter(Boolean);$('fcmp').hidden=!F.length;if(!F.length)return;
+  const days=[...new Set(F.flatMap(f=>f.v.map(x=>x[0])))].sort(),st=F.map(f=>f.v[0][0]).sort().at(-1),D=days.filter(d=>d>=st),W=$('fsvg').clientWidth||600,H=260,R=52;
+  const S=F.map(f=>{const m=new Map(f.v);let b=null,l=null;return D.map(d=>{const y=m.get(d);if(y){b??=y;l=(y/b-1)*100}return l})}),al=S.flat().filter(x=>x!=null),lo=Math.min(0,...al),hi=Math.max(0,...al),sp=hi-lo||1,X=i=>D.length>1?i/(D.length-1)*(W-R-8)+4:4,Y=v=>12+(hi-v)/sp*(H-44),k=at==null?D.length-1:Math.max(0,Math.min(D.length-1,Math.round((at-4)/(W-R-8)*(D.length-1))));
+  $('fsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('fsvg').innerHTML=[hi,0,lo].filter((v,i,a)=>a.indexOf(v)===i&&(v===0||Math.abs(v)/sp>.08)).map(v=>`<line x1="0" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-R+6}" y="${Y(v)+4}">${v.toFixed(1)}%</text>`).join('')+`<text x="0" y="${H-6}">${D[0]}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${D.at(-1)}</text>`+(at==null?'':`<line x1="${X(k)}" x2="${X(k)}" y1="8" y2="${H-26}" stroke="var(--soft)" stroke-dasharray="4 4"/>`)+S.map((a,i)=>`<path fill="none" stroke-width="2" stroke="${HUE[i]}" d="${a.map((v,j)=>v==null?'':(a[j-1]==null?'M':'L')+X(j).toFixed(1)+' '+Y(v).toFixed(1)).join('')}"/>`).join('');
+  $('fleg').innerHTML=`<p class="note">${D[0]} 起算，數值為 ${D[k]}${D.length<10?'。境外基金的歷史從 2026-12 開始累積，天數還少':''}</p>`+F.map((f,i)=>`<p><i style="background:${HUE[i]}"></i>${esc(f.n)}<b class="${tone(S[i][k])}">${S[i][k]==null?'－':(S[i][k]>0?'+':'')+S[i][k].toFixed(2)+'%'}</b></p>`).join('')};
+const refund=()=>{fshow=50;showSearch()};
+pills('fact',[['','全部'],['主動','主動型'],['被動','被動型']],v=>v===fact,v=>{fact=v;refund()});
+pills('fmkt',[['','全部市場'],['tw','境內基金'],['etf','台灣掛牌 ETF'],['off','境外基金']],v=>v===fmkt,v=>{fmkt=v;fillCo();refund()});
+$('ftype').innerHTML='<option value="">全部類別</option>'+TYPES.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+const fillCo=()=>{$('fco').innerHTML='<option value="">全部公司</option>'+[...new Set(FU.filter(f=>f.co&&(!fmkt||f.m===fmkt)).map(f=>f.co))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(c=>`<option>${esc(c)}</option>`).join('')};
+const fundEye=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;fundEye.disconnect();const bad=[];
+  for(const[file,t]of[['funds','境內基金'],['etf','台灣 ETF'],['offshore','境外基金']])try{await js(`data/${file}.js`)}catch{bad.push(t)}
+  if(window.ETFTW)addFunds(ETFTW.dates,ETFTW.f.map(([id,n,nav])=>{const s=BY[id]||BY.get?.(id);return{id,n,co:'',c:'TWD',nav,m:'etf',sy:(s?.[2]||'TWSE')+':'+id,a:/^主動/.test(n)||/[AD]$/.test(id)?'主動':'被動',t:/[LR]$/.test(id)?6:/U$/.test(id)?5:/[BDC]$/.test(id)?1:/T$/.test(id)?2:0,...(s&&s[6]&&{d:(s[5]/s[6]-1)*100})}}));
+  if(window.FUNDS)addFunds(FUNDS.dates,FUNDS.f.filter(x=>!/ETF/.test(x[1])||/連結|組合/.test(x[1])).map(([id,n,co,c,nav])=>({id,n,co,c,nav,m:'tw',a:/指數|ETF.*連結/.test(n)&&!/主動/.test(n)?'被動':'主動',t:typeOf(n)})));
+  if(window.OFFSHORE)addFunds(OFFSHORE.dates,OFFSHORE.f.map(([id,n,co,c,k,z,r,nav])=>({id,n,co:co.replace('證券投資信託股份有限公司','投信').replace('證券投資顧問股份有限公司','投顧').replace('股份有限公司',''),c,nav,x:[z.replace(/^.*-/,''),/^RR/.test(r)?r:r&&'RR'+r].filter(Boolean).join('，'),m:'off',a:/指數|ETF/.test(n+k)&&!/主動/.test(n)?'被動':'主動',t:/^固定收益/.test(k)?1:/^平衡/.test(k)?2:/^貨幣/.test(k)?4:/^股票/.test(k)?0:typeOf(n)})));
+  fillCo();showSearch();if(bad.length)$('fnote').textContent+=`（${bad.join('、')}資料還沒下載，下次自動更新後會出現）`},{rootMargin:'600px'});
 fundEye.observe($('fsearch'));
-$('fq').oninput=showSearch;
-$('ftab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){fsort=fsort===b.dataset.k?null:b.dataset.k;return showSearch()}
-  const f=FU.find(x=>x.id===b.dataset.f);$('fn').value=f.n.slice(0,60);$('fb').value=f.v.at(-1)[1];$('fa').value='';$('fd').value='';$('nav-form').scrollIntoView({block:'center'});$('fd').focus()};
+$('fq').oninput=$('ftype').onchange=$('fco').onchange=refund;$('fmore').onclick=()=>{fshow+=50;showSearch()};$('fclr').onclick=()=>{cmp=[];drawCmp();showSearch()};
+$('fsvg').onpointermove=e=>drawCmp(e.clientX-$('fsvg').getBoundingClientRect().left);$('fsvg').onpointerleave=()=>drawCmp();addEventListener('resize',()=>drawCmp());
+$('ftab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.k){fsort=fsort===D.k?null:D.k;return refund()}
+  if(D.s){go('chart');return pick(D.s)}
+  if(D.c){if(cmp.includes(D.c))cmp=cmp.filter(x=>x!==D.c);else if(cmp.length<5)cmp=[...cmp,D.c];else return void($('fleg').firstChild.textContent='最多比較 5 檔，請先取消其中一檔');showSearch();return drawCmp()}
+  const f=FM.get(D.f);$('fn').value=f.n.slice(0,60);$('fb').value=f.v.at(-1)[1];$('fa').value='';$('fd').value='';$('nav-form').scrollIntoView({block:'center'});$('fd').focus()};
 
 /* ---------- 設定 ---------- */
 const paint=()=>{document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'淺色':'深色'};paint();
