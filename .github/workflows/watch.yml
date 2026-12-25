@@ -1,0 +1,59 @@
+name: 巨鯨監測
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # 每 15 分鐘
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 讀取上次狀態
+        run: |
+          mkdir state
+          if git ls-remote --exit-code origin refs/heads/watch; then
+            git fetch -q --depth 1 origin watch
+            git show FETCH_HEAD:watch.json > state/watch.json
+          fi
+      - name: 比對倉位
+        run: python watch.py state
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - name: 儲存狀態（只保留最新一份）
+        run: |
+          cd state
+          git init -q -b watch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add watch.json
+          git commit -qm "監測狀態"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" watch
+      - name: 發出通知
+        run: |
+          [ -f notice.md ] || exit 0
+          title="巨鯨監測 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          n=$(gh issue list --state open --limit 50 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file notice.md
+          else
+            gh issue list --state open --limit 50 --json number,title --jq '.[] | select(.title | startswith("巨鯨監測 ")) | .number' | xargs -r -n1 gh issue close
+            gh issue create --title "$title" --body-file notice.md
+          fi
+      - name: 有新季報時更新網站
+        run: if [ -f refresh ]; then gh workflow run update.yml; fi
