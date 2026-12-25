@@ -53,7 +53,7 @@ nav a:hover{color:var(--link)}nav a[aria-current]{color:var(--link);box-shadow:i
   <div id="tape"></div>
 </header>
 <nav aria-label="主選單"><div class="in">
-  <a href="#chart">K 線</a><a href="#close">台股</a><a href="#market">大盤</a><a href="#news">新聞</a><a href="#calendar">行事曆</a><a href="#fund">基金</a><a href="#setting">設定</a>
+  <a href="#chart">K 線</a><a href="#close">台股</a><a href="#market">大盤</a><a href="#news">新聞</a><a href="#calendar">行事曆</a><a href="#fund">基金</a><a href="#whale">巨鯨</a><a href="#setting">設定</a>
   <button id="theme" type="button">深色</button>
 </div></nav>
 
@@ -215,6 +215,47 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 </div></section>
 
 <style>
+.wh[hidden]{display:none}.wh{margin-top:22px}.wh .top{margin:20px 0 10px}
+.wh table{width:100%;border-collapse:collapse}.wh th,.wh td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.wh th{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.wh th:first-child,.wh td:first-child{text-align:left}.wh td small{display:block;color:var(--soft)}
+.wh td button{min-height:30px;border:0;background:none;padding:0;color:var(--link);font-weight:700;text-align:left}
+.wh th button{border:0;background:none;padding:0;color:var(--soft)}.wh th button[aria-pressed=true]{color:var(--link);font-weight:700;background:none}
+.wh .up{color:var(--up)}.wh .dn{color:var(--dn)}
+#whsum{margin-top:6px}#wh-trump td,#wh-trump th{text-align:left;white-space:normal;vertical-align:top}.wh .note{margin-top:10px;max-width:80ch}
+.ls{display:flex;height:10px;border-radius:5px;overflow:hidden;min-width:56px;background:var(--dn)}.ls i{background:var(--up)}
+@media(max-width:640px){.wh .o{display:none}.wh th,.wh td{padding:9px 6px}}
+</style>
+<section id="whale"><div class="in">
+  <div class="top"><h2>巨鯨持有部位</h2><div class="chips" id="whtab"></div></div>
+  <div class="wh" id="wh-inst">
+    <div class="chips" id="whfund"></div>
+    <div class="top"><div><h3 id="whname">讀取中</h3><p id="whsum"></p></div><a id="whsrc" target="_blank" rel="noopener">SEC 原始申報</a></div>
+    <div class="scroll"><table><thead><tr><th>前 20 大持股</th><th>市值（億美元）</th><th>占比</th><th>股數較上季</th></tr></thead><tbody id="whrows"></tbody></table></div>
+    <p id="whmove" class="note"></p>
+    <p class="note">來源是美國證管會的 13F 季報，季末後最多 45 天才公布，看到時機構可能已經調整。只列美國掛牌的多頭部位，看不到放空、現金和海外持股。股票分割會讓股數變動失真，事後的修正申報未併入。</p>
+  </div>
+  <div class="wh" id="wh-tw" hidden>
+    <div class="top"><div><h3>千張大戶持股比率</h3><p class="note" id="whdate">讀取中</p></div><input id="whq" type="search" placeholder="輸入代號或名稱" aria-label="搜尋股票"></div>
+    <div class="scroll"><table id="whtwt"><thead><tr><th>股票</th><th><button type="button" data-k="p">千張大戶</button></th><th><button type="button" data-k="c">較上週</button></th><th class="o"><button type="button" data-k="n">大戶人數</button></th><th class="o"><button type="button" data-k="b">400 張以上</button></th></tr></thead><tbody id="whtw"></tbody></table></div>
+    <p class="note">千張大戶指持有超過 1,000 張的股東，包含公司大股東、外資保管帳戶和政府基金，不一定是短線主力。每週更新一次。點股票名稱可看 K 線。</p>
+  </div>
+  <div class="wh" id="wh-coin" hidden>
+    <div class="top"><div><h3>Hyperliquid 大戶合約部位</h3><p class="note" id="whlive">讀取中</p></div><button type="button" id="whre">重新整理</button></div>
+    <div class="scroll"><table><thead><tr><th>幣種</th><th>做多</th><th>做空</th><th>比重</th></tr></thead><tbody id="whcoin"></tbody></table></div>
+    <h3 style="margin-top:28px">最大的 25 筆部位</h3>
+    <div class="scroll"><table><thead><tr><th>帳戶</th><th>部位</th><th>金額</th><th class="o">槓桿</th><th class="o">進場價</th><th>未實現損益</th></tr></thead><tbody id="whpos"></tbody></table></div>
+    <p class="note">選取該交易所公開帳戶中資產最大、且持有部位的 40 個，打開頁面時直接讀取。只涵蓋 Hyperliquid 一家的永續合約，同一人可能在別處持有反向部位。帳戶是匿名地址，不知道背後是誰。</p>
+  </div>
+  <div class="wh" id="wh-trump" hidden>
+    <div class="top"><div><h3>川普申報的資產</h3><p class="note">人工整理，不會每日更新。整理日期 2026-12-25。</p></div></div>
+    <div class="scroll"><table><thead><tr><th>項目</th><th>申報內容</th><th class="o">資料時點</th></tr></thead><tbody id="whtr"></tbody></table></div>
+    <p class="note">申報表只填金額區間，最高一級是「超過 5,000 萬美元」，實際數字可能高出很多。加密貨幣與證券明細引自媒體對申報書的整理，未逐頁核對原件。交易報告也不會註明每筆是誰下的決定。</p>
+    <p class="note">原始文件：<a href="https://www.sec.gov/Archives/edgar/data/1849635/000143774926034438/djt20261029_s4a.htm" target="_blank" rel="noopener">SEC 合併文件</a>、<a href="https://www.oge.gov/web/OGE.nsf/Officials%20Individual%20Disclosures%20Search%20Collection?OpenForm" target="_blank" rel="noopener">美國政府倫理局（OGE）申報查詢</a>。整理報導：<a href="https://finbold.com/president-trump-discloses-his-cryptocurrency-holdings/" target="_blank" rel="noopener">Finbold</a>、<a href="https://thefourthturningpoint.substack.com/p/i-read-trumps-927-page-financial" target="_blank" rel="noopener">The Fourth Turning Point</a>。美國法律禁止把 OGE 申報書用於商業用途或募款。</p>
+  </div>
+</div></section>
+
+
+<style>
 #setting form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 footer{background:var(--field);color:var(--onsoft);padding:28px 0;font-size:14px}footer a{color:#fff}
 </style>
@@ -226,7 +267,7 @@ footer{background:var(--field);color:var(--onsoft);padding:28px 0;font-size:14px
 </div></section>
 <footer><div class="in">
   <p>行情、圖表與行事曆由 <a href="https://tw.tradingview.com/" target="_blank" rel="noopener">TradingView</a> 提供，股票報價可能延遲。新聞標題的著作權屬各媒體，新聞索引來自 <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">The GDELT Project</a>。</p>
-  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data。</p>
+  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值、集保戶股權分散表。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data，機構持股來自美國證管會 EDGAR，加密貨幣部位來自 Hyperliquid 公開 API。</p>
   <p>內容僅供個人參考，不構成投資建議。</p>
 </div></footer>
 
@@ -476,7 +517,41 @@ $('theme').onclick=()=>{dark=!dark;store('dark',dark);paint();for(const id of [.
 $('open').checked=openMode;$('open').onchange=()=>{openMode=$('open').checked;store('open',openMode);src=null;srcPills();news=[];getNews(true)};
 $('mstat').textContent=window.META?'開放資料更新時間：'+new Date(window.META.at).toLocaleString('zh-TW'):'';
 $('set').onsubmit=e=>{e.preventDefault();const n=$('sn').value.trim();if(!n)return;store('name',n);$('name').textContent=document.title=n;$('smsg').textContent='已儲存'};
+
+/* ---------- 巨鯨 ---------- */
+{const FUND=[['berkshire','波克夏（巴菲特創立）'],['bridgewater','橋水'],['renaissance','文藝復興'],['citadel','城堡'],['point72','Point72'],['soros','索羅斯'],['duquesne','杜肯（德魯肯米勒）'],['appaloosa','阿帕盧薩'],['tiger','老虎環球'],['thirdpoint','Third Point'],['ark','方舟 ARK'],['baupost','Baupost'],['norges','挪威央行']];
+const TRUMP=[['川普媒體集團股票（DJT）','1 億 1,475 萬股，約占 22%，由可撤銷信託持有。12 月 16 日合併 TAE 前約占 41%，股數沒變','2026-12'],['WLFI 代幣','157.5 億枚，申報為超過 5,000 萬美元','2025 年報'],['World Liberty Financial 母公司','透過 DT Marks Defi 持有 38.25%','2025 年報'],['比特幣','兩個錢包，各申報超過 5,000 萬美元','2025 年報'],['以太幣','一個錢包超過 5,000 萬美元，另一個 500 萬至 2,500 萬美元','2025 年報'],['其他加密貨幣','USDC 約 500 萬美元、AAVE 100 萬至 500 萬美元、LINK 50 萬至 100 萬美元','2025 年報'],['股票、ETF 與債券帳戶','8 個代管帳戶共 6,181 筆，第三方以區間中間值估約 17.6 億美元','2025 年報']];
+const yi=v=>fmt(v/1e8,Math.abs(v)<1e8?2:1),wan=v=>fmt(v/1e4,0)+' 萬',got={};let tab=load('whale','inst'),fund=load('whfund','berkshire'),key='p',dir=-1,busy=false;
+$('whtr').innerHTML=TRUMP.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="o">${r[2]}</td></tr>`).join('');
+const inst=()=>{const f=(window.INST||{})[fund],n=FUND.find(x=>x[0]===fund);$('whname').textContent=n[1];
+  if(!f){$('whsum').textContent='這家的資料還沒下載，下次自動更新後會出現。';$('whrows').innerHTML='';$('whmove').textContent='';$('whsrc').hidden=true;return}
+  $('whsrc').hidden=false;$('whsrc').href='https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+f.cik+'&type=13F-HR';
+  $('whsum').textContent=`截至 ${f.q}，持有 ${f.n.toLocaleString()} 檔，股票市值 ${yi(f.total)} 億美元${f.opt?`（另有選擇權名目 ${yi(f.opt)} 億）`:''}。${f.filed} 申報。`;
+  $('whrows').innerHTML=f.top.map(([a,v,s,o])=>{const d=o?(s/o-1)*100:null;return `<tr><td>${esc(a)}</td><td>${yi(v)}</td><td>${fmt(v/f.total*100,1)}%</td><td class="${d==null?'up':Math.abs(d)<.05?'':tone(d)}">${d==null?'新增':Math.abs(d)<.05?'不變':(d>0?'+':'')+fmt(d,1)+'%'}</td></tr>`}).join('');
+  const l=a=>a.map(x=>esc(x[0])).join('、');$('whmove').innerHTML=(f.new.length?`<b>本季新增最大：</b>${l(f.new)}<br>`:'')+(f.out.length?`<b>本季全數出清：</b>${l(f.out)}`:'')};
+const tw=()=>{const H=window.HOLDERS;if(!H?.dates?.length){$('whdate').textContent='資料還沒下載，下次自動更新後會出現。';return}
+  const two=H.dates.length>1,q=$('whq').value.trim().toLowerCase();$('whdate').textContent=`資料日 ${H.dates.at(-1)}`+(two?`，與 ${H.dates.at(-2)} 比較`:'。累積到第二週起，會顯示較上週增減');
+  const rows=STOCKS.filter(s=>H.h[s[0]]?.at(-1)&&(q?s[0].toLowerCase().includes(q)||s[1].toLowerCase().includes(q):!s[0].startsWith('0'))).map(s=>{const a=H.h[s[0]],x=a.at(-1),y=a.at(-2);return{s,p:x[0],n:x[1],b:x[2],c:y?x[0]-y[0]:null}});
+  rows.sort((a,b)=>a[key]==null?1:b[key]==null?-1:(a[key]-b[key])*dir);
+  document.querySelectorAll('#whtwt th button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key));
+  $('whtw').innerHTML=rows.slice(0,50).map(r=>`<tr><td><button type="button" data-s="${r.s[2]}:${r.s[0]}">${esc(r.s[1])}</button><small>${r.s[0]}</small></td><td>${fmt(r.p)}%</td><td class="${tone(r.c)}">${r.c==null?'－':(r.c>0?'+':'')+fmt(r.c)}</td><td class="o">${r.n.toLocaleString()}</td><td class="o">${fmt(r.b)}%</td></tr>`).join('')||'<tr><td colspan="5">找不到符合的股票</td></tr>'};
+const coin=async()=>{const A=window.WHALES;if(!A?.length){$('whlive').textContent='名單還沒下載，下次自動更新後會出現。';return}if(busy)return;busy=true;$('whlive').textContent='讀取中';
+  const P=[];let ok=0,i=0;const run=async()=>{while(i<A.length){const u=A[i++];try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'clearinghouseState',user:u}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;const j=await r.json();ok++;
+    for(const{position:p}of j.assetPositions)P.push({u,c:p.coin,z:+p.szi,v:+p.positionValue,l:p.leverage?.value,e:+p.entryPx,g:+p.unrealizedPnl})}catch{}}};
+  await Promise.all([1,2,3,4,5].map(run));busy=false;
+  if(!ok){$('whlive').textContent='目前連不上 Hyperliquid，請稍後按重新整理。';return}
+  $('whlive').textContent=`${new Date().toLocaleString('zh-TW',{hour12:false})} 讀取，共 ${ok} 個帳戶，金額為美元`;
+  const C={};for(const p of P){const c=C[p.c]??={l:0,s:0};c[p.z>0?'l':'s']+=p.v}
+  $('whcoin').innerHTML=Object.entries(C).sort((a,b)=>b[1].l+b[1].s-a[1].l-a[1].s).slice(0,10).map(([c,x])=>{const r=x.l/(x.l+x.s)*100;return `<tr><td><b>${esc(c)}</b></td><td>${wan(x.l)}</td><td>${wan(x.s)}</td><td><span class="ls" role="img" aria-label="做多 ${fmt(r,0)}%"><i style="width:${r}%"></i></span><small>多 ${fmt(r,0)}%</small></td></tr>`}).join('');
+  $('whpos').innerHTML=P.sort((a,b)=>b.v-a.v).slice(0,25).map(p=>`<tr><td><a href="https://app.hyperliquid.xyz/explorer/address/${esc(p.u)}" target="_blank" rel="noopener">${esc(p.u.slice(0,6)+'…'+p.u.slice(-4))}</a></td><td class="${p.z>0?'up':'dn'}">${p.z>0?'做多':'做空'} ${esc(p.c)}</td><td>${wan(p.v)}</td><td class="o">${p.l??'－'} 倍</td><td class="o">${p.e.toLocaleString('en-US',{maximumSignificantDigits:6})}</td><td class="${tone(p.g)}">${p.g>0?'+':''}${wan(p.g)}</td></tr>`).join('')};
+const show=async()=>{for(const t of['inst','tw','coin','trump'])$('wh-'+t).hidden=t!==tab;const f={inst:['inst',inst],tw:['holders',tw],coin:['whales',coin]}[tab];if(!f||got[tab])return;got[tab]=1;try{await js(`data/${f[0]}.js`)}catch{}f[1]()};
+pills('whtab',[['inst','華爾街機構'],['tw','台股大戶'],['coin','加密貨幣'],['trump','川普']],v=>v===tab,v=>{tab=v;store('whale',v);show()});
+pills('whfund',FUND,v=>v===fund,v=>{fund=v;store('whfund',v);inst()});
+$('whq').oninput=tw;$('whre').onclick=coin;
+$('whtwt').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){dir=b.dataset.k===key?-dir:-1;key=b.dataset.k;tw()}else{go('chart');pick(b.dataset.s)}};
+const we=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){we.disconnect();show()}});we.observe($('whale'))}
 }
 </script>
+
 </body>
 </html>
