@@ -540,7 +540,7 @@ const inst=()=>{const f=(window.INST||{})[fund],n=FUND.find(x=>x[0]===fund);$('w
   const p=f?null:PRE[fund];$('whtbl').hidden=!f;$('whbar').innerHTML=f?share(f.top.slice(0,10).map(x=>[x[0],x[1]/f.total*100]),f.n):p?share(p.r,p.n)+`<p class="note">這一份先引用 <a href="${p.src[1]}" target="_blank" rel="noopener">${p.src[0]}</a> 對官方申報的整理，比例為四捨五入。</p>`:'';
   if(p){$('whsum').textContent=`截至 ${p.q}，持有 ${p.n} 筆，市值 ${yi(p.total)} 億美元。${p.filed} 申報。`;$('whmove').textContent='';return}
   if(!f){$('whsum').textContent='持股明細還沒下載，可先點「SEC 原始申報」看官方文件。';$('whrows').innerHTML='';$('whmove').textContent='';return}
-  $('whsum').textContent=`截至 ${f.q}，持有 ${f.n.toLocaleString()} 檔，股票市值 ${yi(f.total)} 億美元${f.opt?`（另有選擇權名目 ${yi(f.opt)} 億）`:''}。${f.filed} 申報。`;
+  $('whsum').textContent=`截至 ${f.q}，持有 ${f.n.toLocaleString()} 檔，股票市值 ${yi(f.total)} 億美元${f.opt?`（另有選擇權名目 ${yi(f.opt)} 億）`:''}。${f.filed} 申報。${f.hold?'最新一季向證管會申請保密，這裡顯示最近一份公開資料。':''}`;
   $('whrows').innerHTML=f.top.map(([a,v,s,o])=>{const d=o?(s/o-1)*100:null;return `<tr><td>${esc(a)}</td><td>${yi(v)}</td><td>${fmt(v/f.total*100,1)}%</td><td class="${d==null?'up':Math.abs(d)<.05?'':tone(d)}">${d==null?'新增':Math.abs(d)<.05?'不變':(d>0?'+':'')+fmt(d,1)+'%'}</td></tr>`}).join('');
   const l=a=>a.map(x=>esc(x[0])).join('、');$('whmove').innerHTML=(f.new.length?`<b>本季新增最大：</b>${l(f.new)}<br>`:'')+(f.out.length?`<b>本季全數出清：</b>${l(f.out)}`:'')};
 const tw=()=>{const H=window.HOLDERS;if(!H?.dates?.length){$('whdate').textContent='資料還沒下載，下次自動更新後會出現。';return}
