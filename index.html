@@ -61,7 +61,7 @@ nav a:hover{color:var(--link)}nav a[aria-current]{color:var(--link);box-shadow:i
   <div id="tape"></div>
 </header>
 <nav aria-label="主選單"><div class="in">
-  <a href="#chart">K 線</a><a href="#close">台股</a><a href="#market">大盤</a><a href="#news">新聞</a><a href="#calendar">行事曆</a><a href="#fund">基金</a><a href="#whale">巨鯨</a><a href="#setting">設定</a>
+  <a href="#chart">K 線</a><a href="#close">台股</a><a href="#market">大盤</a><a href="#news">新聞</a><a href="#calendar">行事曆</a><a href="#fund">基金</a><a href="#whale">巨鯨</a><a href="#calc">單筆試算</a><a href="#setting">設定</a>
   <button id="theme" type="button">深色</button>
 </div></nav>
 
@@ -243,7 +243,9 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--link);margin-right:6px}td .st{height:12px;margin:4px 0 0;min-width:120px}
 .dv{display:grid;grid-template-columns:64px minmax(0,1fr) 210px 110px;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.dv>b:last-child{text-align:right}.dv .ax{position:relative;height:24px;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--soft) 0 calc(50% + .5px),transparent 0)}.dv .ax i{position:absolute;height:10px;top:0;background:var(--up);opacity:.4}.dv .ax i+i{top:13px;opacity:1}.dv .ax i.s{background:var(--dn)}.dv span{font-size:14px;color:var(--soft)}
 @media(min-width:641px){#wwpos .mo{display:none}}
-#wwfeed{list-style:none;margin:8px 0 0;padding:0}#wwfeed li{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#wwfeed time{color:var(--soft);font-size:14px;min-width:92px}#wh-watch h3{margin-top:30px}#wh-watch .top h3{margin-top:0}#wh-watch table td{white-space:normal;overflow-wrap:anywhere}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px;margin:14px 0 8px}.trio h4{margin:0 0 4px;font-size:15px;color:var(--soft);font-weight:500}.trio ol{list-style:none;margin:0;padding:0}.trio li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.trio li b{text-align:right}.trio li small{color:var(--soft);grid-column:1}.trio li small+small{grid-column:2;text-align:right}.trio.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:800px){.trio,.trio.two{grid-template-columns:minmax(0,1fr)}}
+#wwfeed{list-style:none;margin:8px 0 0;padding:0}#wwfeed li{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#wwfeed time{color:var(--soft);font-size:14px;min-width:92px}#wh-watch h3{margin-top:30px}#wh-watch h4{margin:18px 0 2px;font-size:15px;color:var(--soft);font-weight:500}#wh-watch .top h3{margin-top:0}#wh-watch table td{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:640px){.dv{grid-template-columns:52px minmax(0,1fr) 88px}.mo{display:block}.dv>span{grid-column:1/-1;grid-row:2}.wh .o{display:none}.wh th,.wh td{padding:9px 6px}}
 </style>
 <section id="whale"><div class="in">
@@ -254,12 +256,13 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
     <h3>加密巨鯨：前一日與現在</h3>
     <p class="note">右邊是做多，左邊是做空。淡色是前一日收盤（台北時間 00:00），亮色是現在。都用現在的價格換算，所以差異只反映倉位調整，不含漲跌。</p>
     <div id="wwcoin"></div>
-    <h3>調整最大的帳戶</h3>
-    <div class="scroll"><table><thead><tr><th>帳戶</th><th>動作</th><th class="o">前一日</th><th class="o">現在</th><th>差異</th></tr></thead><tbody id="wwpos"></tbody></table></div>
+    <h3>加密巨鯨：單一帳戶調整</h3>
+    <div id="wwpos"></div>
     <h3>最近 7 天的提醒</h3>
     <ul id="wwfeed"></ul>
     <h3>華爾街機構：上一季與最新一季</h3>
-    <div class="scroll"><table><thead><tr><th>機構</th><th class="o">持股截至</th><th>加碼最多</th><th>減碼最多</th></tr></thead><tbody id="wwinst"></tbody></table></div>
+    <div class="chips" id="wwfund"></div>
+    <div id="wwinst"></div>
     <h3>台股千張大戶：前一週與最新一週</h3>
     <div id="wwtw"></div>
     <h3>川普的持股申報</h3>
@@ -269,7 +272,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   <div class="wh" id="wh-inst" hidden>
     <div class="chips" id="whfund"></div>
     <div class="top"><div><h3 id="whname">讀取中</h3><p id="whsum"></p></div><a id="whsrc" target="_blank" rel="noopener">SEC 原始申報</a></div>
-    <div id="whbar"></div>
+    <div id="whbar"></div><div id="whtrio"></div>
     <div class="scroll" id="whtbl"><table><thead><tr><th>前 20 大持股</th><th>市值（億美元）</th><th>占比</th><th>股數較上季</th></tr></thead><tbody id="whrows"></tbody></table></div>
     <p id="whmove" class="note"></p>
     <p class="note">來源是美國證管會的 13F 季報，季末後最多 45 天才公布，看到時機構可能已經調整。只列美國掛牌的多頭部位，看不到放空、現金和海外持股。股票分割會讓股數變動失真，事後的修正申報未併入。</p>
@@ -297,6 +300,45 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   </div>
 </div></section>
 
+<style>
+.dv b span.up{color:var(--up)}.dv b span.dn{color:var(--dn)}.dv b span{font-size:inherit}.calc{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:28px 44px;align-items:start}.calc form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.calc form label.f,.calc form h3,.calc form p,#cpick{grid-column:1/-1}.calc form input,.calc form select{width:100%}.calc form h3{margin-top:14px}
+#cpick{display:grid;border:1px solid var(--line);max-height:320px;overflow:auto}#cpick:empty{display:none}#cpick button{border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:8px 12px;height:auto}
+#cout table td,#cout table th{white-space:normal}#cout table small{display:block;color:var(--soft)}#cout h3{margin:30px 0 8px}#cout h3:first-child{margin-top:0}
+.gauge{position:relative;height:26px;margin:34px 0 30px;background:linear-gradient(90deg,var(--line) var(--a),#7a5a10 var(--a) var(--b),#7d1f2b var(--b))}.gauge i{position:absolute;inset:0 auto 0 0;background:var(--link);-webkit-mask:var(--led);mask:var(--led)}.gauge span{position:absolute;font-size:13px;color:var(--soft);white-space:nowrap;transform:translateX(-50%)}.gauge span.t{top:-24px;color:var(--ink);font-weight:700}.gauge span.u{top:30px}
+.warn{border-left:3px solid var(--mark);padding:10px 14px;margin:14px 0;background:color-mix(in srgb,var(--mark) 9%,transparent);font-size:15px}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="calc"><div class="in">
+  <div class="top"><div><h2>單筆投入試算專區</h2><p class="note">輸入金額和標的，試算單位數、每月配息，以及保單借款再投入後的結果。</p></div></div>
+  <div class="calc">
+    <form id="cform" autocomplete="off">
+      <h3>投入</h3>
+      <label>投資金額<input id="camt" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>金額幣別<select id="ccc"><option value="TWD">新臺幣</option><option value="F">標的幣別</option></select></label>
+      <label class="f">投資標的<input id="cq" type="search" placeholder="輸入基金名稱或代號"></label>
+      <div id="cpick"></div>
+      <label>單位淨值<input id="cnav" type="number" min="0" step="any"></label>
+      <label>匯率（1 單位標的幣別）<input id="cfx" type="number" min="0" step="any"></label>
+      <label>每單位每次配息<input id="cpay" type="number" min="0" step="any" placeholder="請填入"></label>
+      <label>配息頻率<select id="cfreq"><option>每月</option><option>每季</option><option>每半年</option><option>每年</option><option>每周</option></select></label>
+      <p class="note" id="csrc"></p>
+      <h3>保單借款</h3>
+      <label class="f">條款範本<select id="cpre"></select></label>
+      <label>最高可借成數 %<input id="cmax" type="number" min="0" max="90" step="any"></label>
+      <label>這次借幾成 %<input id="cuse" type="number" min="0" max="90" step="any"></label>
+      <label>借款年利率 %<input id="crate" type="number" min="0" max="30" step="any"></label>
+      <label>借出再投入次數<select id="cn"><option value="0">0（不借款）</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option></select></label>
+      <label>第一次通知 %<input id="cw1" type="number" min="0" max="100" step="any"></label>
+      <label>第二次通知 %<input id="cw2" type="number" min="0" max="100" step="any"></label>
+      <label>保費費用率 %<input id="cfee" type="number" min="0" max="20" step="any"></label>
+      <label>帳戶管理費（年）%<input id="cmf" type="number" min="0" max="10" step="any"></label>
+      <p class="note" id="cterm"></p>
+    </form>
+    <div id="cout"><p class="note">先在左邊選一檔標的</p></div>
+  </div>
+</div></section>
+
+
 
 <style>
 #setting form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
@@ -310,7 +352,7 @@ footer{background:#000;border-top:1px solid #1d2c38;color:#8fa9ba;padding:28px 0
 </div></section>
 <footer><div class="in">
   <p>行情、圖表與行事曆由 <a href="https://tw.tradingview.com/" target="_blank" rel="noopener">TradingView</a> 提供，股票報價可能延遲。新聞標題的著作權屬各媒體，新聞索引來自 <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">The GDELT Project</a>。</p>
-  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值、集保戶股權分散表、境外基金基本資料與淨值。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data，機構持股來自美國證管會 EDGAR，加密貨幣部位來自 Hyperliquid 公開 API。</p>
+  <p>此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之：臺灣證券交易所、證券櫃檯買賣中心 2026 每日收盤行情；金融監督管理委員會證券期貨局 2026 證券投資信託基金每日淨值、集保戶股權分散表、境外基金基本資料、淨值與配息。<a href="https://data.gov.tw/license" target="_blank" rel="noopener">授權條款</a>。美國債務資料來自美國財政部 Fiscal Data，機構持股來自美國證管會 EDGAR，加密貨幣部位來自 Hyperliquid 公開 API。</p>
   <p>內容僅供個人參考，不構成投資建議。</p>
 </div></footer>
 
@@ -562,12 +604,13 @@ pills('fact',[['','全部'],['主動','主動型'],['被動','被動型']],v=>v=
 pills('fmkt',[['','全部市場'],['tw','境內基金'],['etf','台灣掛牌 ETF'],['off','境外基金']],v=>v===fmkt,v=>{fmkt=v;fillCo();refund()});
 $('ftype').innerHTML='<option value="">全部類別</option>'+TYPES.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
 const fillCo=()=>{$('fco').innerHTML='<option value="">全部公司</option>'+[...new Set(FU.filter(f=>f.co&&(!fmkt||f.m===fmkt)).map(f=>f.co))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(c=>`<option>${esc(c)}</option>`).join('')};
-const fundEye=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;fundEye.disconnect();const bad=[];
+const fundEye=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;fundEye.disconnect();needFunds()},{rootMargin:'600px'});
+let fundJob;const needFunds=()=>fundJob??=(async()=>{const bad=[];
   for(const[file,t]of[['funds','境內基金'],['etf','台灣 ETF'],['offshore','境外基金']])try{await js(`data/${file}.js`)}catch{bad.push(t)}
   if(window.ETFTW)addFunds(ETFTW.dates,ETFTW.f.map(([id,n,nav])=>{const s=BY[id]||BY.get?.(id);return{id,n,co:'',c:'TWD',nav,m:'etf',sy:(s?.[2]||'TWSE')+':'+id,a:/^主動/.test(n)||/[AD]$/.test(id)?'主動':'被動',t:/[LR]$/.test(id)?6:/U$/.test(id)?5:/[BDC]$/.test(id)?1:/T$/.test(id)?2:0,...(s&&s[6]&&{d:(s[5]/s[6]-1)*100})}}));
   if(window.FUNDS)addFunds(FUNDS.dates,FUNDS.f.filter(x=>!/ETF/.test(x[1])||/連結|組合/.test(x[1])).map(([id,n,co,c,nav])=>({id,n,co,c,nav,m:'tw',a:/指數|ETF.*連結/.test(n)&&!/主動/.test(n)?'被動':'主動',t:typeOf(n)})));
   if(window.OFFSHORE)addFunds(OFFSHORE.dates,OFFSHORE.f.map(([id,n,co,c,k,z,r,nav])=>({id,n,co:co.replace('證券投資信託股份有限公司','投信').replace('證券投資顧問股份有限公司','投顧').replace('股份有限公司',''),c,nav,x:[z.replace(/^.*-/,''),/^RR/.test(r)?r:r&&'RR'+r].filter(Boolean).join('，'),m:'off',a:/指數|ETF/.test(n+k)&&!/主動/.test(n)?'被動':'主動',t:/^固定收益/.test(k)?1:/^平衡/.test(k)?2:/^貨幣/.test(k)?4:/^股票/.test(k)?0:typeOf(n)})));
-  fillCo();showSearch();if(bad.length)$('fnote').textContent+=`（${bad.join('、')}資料還沒下載，下次自動更新後會出現）`},{rootMargin:'600px'});
+  fillCo();showSearch();if(bad.length)$('fnote').textContent+=`（${bad.join('、')}資料還沒下載，下次自動更新後會出現）`})();
 fundEye.observe($('fsearch'));
 $('fq').oninput=$('ftype').onchange=$('fco').onchange=refund;$('fmore').onclick=()=>{fshow+=50;showSearch()};$('fclr').onclick=()=>{cmp=[];drawCmp();showSearch()};
 $('fsvg').onpointermove=e=>drawCmp(e.clientX-$('fsvg').getBoundingClientRect().left);$('fsvg').onpointerleave=()=>drawCmp();addEventListener('resize',()=>drawCmp());
@@ -575,6 +618,45 @@ $('ftab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.
   if(D.s){go('chart');return pick(D.s)}
   if(D.c){if(cmp.includes(D.c))cmp=cmp.filter(x=>x!==D.c);else if(cmp.length<5)cmp=[...cmp,D.c];else return void($('fleg').firstChild.textContent='最多比較 5 檔，請先取消其中一檔');showSearch();return drawCmp()}
   const f=FM.get(D.f);$('fn').value=f.n.slice(0,60);$('fb').value=f.v.at(-1)[1];$('fa').value='';$('fd').value='';$('nav-form').scrollIntoView({block:'center'});$('fd').focus()};
+
+/* ---------- 單筆投入試算 ---------- */
+{const PRE=[['保誠人壽 投資型保單借款批註',50,80,90,'可借上限為保單帳戶價值 50%。借款本息超過 80% 通知，超過 90% 再通知並須在 5 個工作日內償還；超過 100% 立即扣抵，不足額 30 日內未還就停效。','https://www.pcalife.com.tw/.galleries/pdf/PDD/Provision/Unit-Linked/Loan_for_ilp_endorsement.pdf'],['三商美邦 世紀富利外幣變額年金',60,80,90,'可借上限 60%。超過 80% 通知，超過 90% 再通知，通知到達翌日起 2 日內未還就以帳戶價值扣抵；扣抵後不足額經通知 30 日未還就停效。引自第三方整理的第 30 條，請以條款原文為準。','https://ultra-advisor.tw/blog/policy-loan-vs-stock-pledge-emergency-fund-2026'],['自訂（依我的保單條款填寫）',50,80,90,'請依你手上的保單條款修改下面的數字。','']];
+const IDS=['camt','ccc','cnav','cfx','cpay','cfreq','cpre','cmax','cuse','crate','cn','cw1','cw2','cfee','cmf'],D0={camt:1000000,ccc:'TWD',cfreq:'每月',cpre:0,cmax:50,cuse:50,crate:5,cn:1,cw1:80,cw2:90,cfee:0,cmf:0},K={每月:1,每季:1/3,每半年:1/6,每年:1/12,每周:52/12};
+let S={...D0,...load('calc',{})},cur=S.cur||'TWD',RATE=null,ready=0;
+$('cpre').innerHTML=PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');const put=()=>{for(const i of IDS)$(i).value=S[i]??''};put();
+const v=i=>+$(i).value||0,twd=x=>Math.round(x*(cur==='TWD'?1:v('cfx'))).toLocaleString()+' 元',own=x=>cur==='TWD'?'':`${cur} ${x.toLocaleString('zh-TW',{maximumFractionDigits:x<1000?2:0})}`,cell=x=>`${twd(x)}${cur==='TWD'?'':`<small>${own(x)}</small>`}`,sg=x=>`<span class="${tone(x)}">${x>0?'+':''}${twd(x)}</span>`,p1=(x,n=1)=>fmt(x*100,n)+'%';
+const model=()=>{const fx=cur==='TWD'?1:v('cfx'),nav=v('cnav'),P=$('ccc').value==='TWD'?v('camt')/fx:v('camt'),fee=v('cfee')/100,L=Math.min(v('cuse'),v('cmax'))/100,A0=P*(1-fee);let A=A0,loan=0;for(let i=0;i<+$('cn').value;i++){loan=A*L;A=A0+loan*(1-fee)}
+  const y=v('cpay')*(K[$('cfreq').value]||1)/nav,mf=v('cmf')/1200,r=v('crate')/1200,one=(a,l)=>({a,l,u:a/nav,div:a*y,int:l*r,fee:a*mf,net:a*(y-mf)-l*r});return{P,nav,A0,L,y,mf,r,fee,b:one(A0,0),g:one(A,loan),max:A0*v('cmax')/100}};
+const draw=()=>{const t=PRE[+$('cpre').value]||PRE[2];$('cterm').innerHTML=esc(t[4])+(t[5]?` <a href="${t[5]}" target="_blank" rel="noopener">查看來源</a>`:'');
+  if(!S.name||!v('cnav')||!v('camt')||(cur!=='TWD'&&!v('cfx'))){$('cout').innerHTML=`<p class="note">${S.name?'請填入金額、單位淨值和匯率':'先在左邊選一檔標的'}</p>`;return}
+  const M=model(),{b,g,P}=M,has=g.l>0,w1=v('cw1')/100,w2=v('cw2')/100,q=has?g.l/g.a:0,drop=w=>1-g.l/(w*g.a),row=(n,x,y,note)=>`<tr><td>${n}${note?`<small>${note}</small>`:''}</td><td>${x}</td>${has?`<td>${y}</td>`:''}</tr>`,H=`<th></th><th>不借款</th>${has?'<th>借款再投入</th>':''}`;
+  const pay=v('cpay')>0,gross=pay&&S.prin!=null&&S.prin>0;
+  let h=`<h3>${esc(S.name)}</h3><p class="note">單位淨值 ${v('cnav')}${S.navd?`（${S.navd}）`:''}${cur==='TWD'?'':`，1 ${cur} = ${v('cfx')} 元`}</p><div class="scroll"><table><thead><tr>${H}</tr></thead><tbody>`
+  +row('自有資金',cell(P),cell(P))+row('投入總額',cell(b.a),cell(g.a),v('cfee')?`已扣保費費用 ${v('cfee')}%`:'')+row('單位數',b.u.toLocaleString('zh-TW',{maximumFractionDigits:2}),g.u.toLocaleString('zh-TW',{maximumFractionDigits:2}))
+  +(pay?row('每月配息',cell(b.div),cell(g.div),`年化配息率 ${p1(M.y*12,2)}`):'')+(M.mf?row('每月帳戶管理費',cell(b.fee),cell(g.fee)):'')+(has?row('每月借款利息',cell(0),cell(g.int)):'')
+  +(pay?row('<b>每月實拿</b>',`<b>${cell(b.net)}</b>`,`<b>${cell(g.net)}</b>`,'配息減去利息和管理費')+row('實拿占自有資金（年）',p1(b.net*12/P,2),p1(g.net*12/P,2)):'')+'</tbody></table></div>';
+  if(!pay)h+='<div class="warn">還沒有每單位配息，填入後才能算每月配息。</div>';
+  if(gross)h+=`<div class="warn"><b>最近一次配息有 ${fmt(S.prin,0)}% 來自本金。</b>也就是領到的錢有一部分是自己投入的錢，淨值會跟著下降。</div>`;
+  h+=`<h3>保單借款與維持率</h3><div class="scroll"><table><tbody><tr><td>最高可借金額<small>帳戶價值的 ${v('cmax')}%</small></td><td>${cell(M.max)}</td></tr>`;
+  if(has){h+=`<tr><td>實際借款金額</td><td>${cell(g.l)}</td></tr><tr><td>借款比率<small>借款本息 ÷ 帳戶價值，越低越安全</small></td><td>${p1(q)}</td></tr><tr><td>維持率<small>帳戶價值 ÷ 借款本息，越高越安全</small></td><td>${p1(1/q,0)}</td></tr></tbody></table></div>
+  <div class="gauge" style="--a:${w1*100}%;--b:${w2*100}%" role="img" aria-label="借款比率 ${p1(q)}"><i style="width:${Math.min(100,q*100)}%"></i><span class="t" style="left:${Math.max(12,Math.min(88,q*100))}%">目前 ${p1(q)}</span><span class="u" style="left:${w1*100-5}%">${v('cw1')}%</span><span class="u" style="left:${w2*100-6}%">${v('cw2')}%</span><span class="u" style="left:auto;right:0;transform:none">100%</span></div>
+  <div class="scroll"><table><thead><tr><th>觸發條件</th><th>維持率</th><th>淨值再跌</th><th>淨值跌到</th></tr></thead><tbody>${[[w1,'第一次通知'],[w2,'第二次通知，限期還款'],[1,'扣抵並可能停效']].map(([w,n])=>`<tr><td>${n}<small>借款比率超過 ${p1(w,0)}</small></td><td>${p1(1/w,0)}</td><td>${drop(w)<=0?'已觸發':p1(drop(w))}</td><td>${fmt(M.nav*Math.max(0,1-drop(w)),4)}</td></tr>`).join('')}</tbody></table></div><p class="note">假設利息每期都有繳。沒繳的利息會滾入借款，會更早觸發。</p>`;
+    const be=(M.r*12+M.mf*12*(1-M.fee))/(1-M.fee)-M.y*12+M.fee/(1-M.fee);h+=`<div class="warn"><b>損益兩平：</b>一年內淨值變動要高於 <b>${be>0?'+':''}${p1(be)}</b>，借款才會比不借款多賺；低於這個數字，借款會賠更多。</div>`}
+  else h+='</tbody></table></div>';
+  const Y=[.1,0,-.1,-.2,-.3,-.4,-.5].map(c=>{const f=o=>o.a*(1+c)-o.l+o.net*12-P;return{c,x:f(b),y:f(g),q:has?g.l/(g.a*(1+c)):0}}),m=Math.max(1,...Y.flatMap(o=>[Math.abs(o.x),Math.abs(o.y)])),bar=x=>`<i class="${x<0?'s':''}" style="width:${Math.abs(x)/m*50}%;${x<0?'right':'left'}:50%"></i>`,st=q=>q>=1?'停效風險':q>=w2?'第二次通知':q>=w1?'第一次通知':'正常';
+  h+=`<h3>一年後的損益情境</h3><p class="note">${has?'淡色是不借款，亮色是借款再投入。':''}已計入一年配息、利息和管理費，假設配息金額不變。實際上淨值下跌時，配息通常也會調降。</p>${Y.map(o=>`<div class="dv"><b>${o.c>0?'+':''}${o.c*100}%</b><div class="ax" role="img" aria-label="不借款 ${twd(o.x)}，借款 ${twd(o.y)}">${has?bar(o.x)+bar(o.y):'<i style="width:0"></i>'+bar(o.x)}</div><span>${has?`不借款 ${twd(o.x)}　${st(o.q)}（${p1(o.q,0)}）`:'不借款'}</span><b>${sg(has?o.y:o.x)}</b></div>`).join('')}
+  <div class="warn">借款投資會同時放大獲利和虧損。借款、解約或定存解約買保單，保險公司會另外電話訪問客戶；金管會要求業務員不得勸誘客戶用貸款或保單借款買保險。</div><p class="note">試算結果不是報酬保證，也不代表保險公司的核貸結果。未計入保險成本、解約費用、稅負和匯率變動。實際成數、利率和通知門檻以保單條款及保險公司公告為準。匯率：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>。</p>`;
+  $('cout').innerHTML=h};
+const save=()=>{for(const i of IDS)S[i]=$(i).value;S.cur=cur;store('calc',S);draw()};
+const setFx=()=>{if(cur==='TWD')$('cfx').value=1;else if(RATE?.[cur])$('cfx').value=+(RATE.TWD/RATE[cur]).toFixed(4);$('cfx').disabled=cur==='TWD'};
+const choose=f=>{const d=window.DIV?.[f.id];cur=f.c||'TWD';S.id=f.id;S.name=(f.m==='etf'?f.id+' ':'')+f.n;S.navd=f.v.at(-1)[0];S.prin=d?d[3]:null;$('cnav').value=f.v.at(-1)[1];$('cpay').value=d?d[1]:'';$('cfreq').value=d&&K[d[0]]?d[0]:'每月';
+  S.src=d?`官方資料：${d[2]} 除息，每單位 ${d[1]}，近 ${d[5]} 次平均 ${d[4]}`:'這檔沒有官方配息開放資料，請依投信公告填入最近一次每單位配息';$('csrc').textContent=S.src;$('cq').value='';$('cq').placeholder=S.name;$('cpick').innerHTML='';setFx();save()};
+const find=()=>{const w=$('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);if(!w.length){$('cpick').innerHTML='';return}if(!ready){$('cpick').innerHTML='<p class="note" style="padding:10px">基金資料讀取中</p>';return}
+  const a=FU.filter(f=>w.every(x=>f.q.includes(x))).sort((x,y)=>!!window.DIV?.[y.id]-!!window.DIV?.[x.id]).slice(0,30);$('cpick').innerHTML=a.map(f=>`<button type="button" data-id="${esc(f.id)}">${f.m==='etf'?f.id+' ':''}${esc(f.n)}<br><span class="note">${esc(f.c)}　淨值 ${f.v.at(-1)[1]}${window.DIV?.[f.id]?'　有官方配息資料':''}</span></button>`).join('')||'<p class="note" style="padding:10px">找不到符合的標的</p>'};
+$('cq').oninput=find;$('cpick').onclick=e=>{const b=e.target.closest('button');if(b)choose(FM.get(b.dataset.id))};
+$('cform').onsubmit=e=>e.preventDefault();$('cform').oninput=e=>{if(e.target.id==='cq')return;if(e.target.id==='cpre'){const p=PRE[+$('cpre').value];if(p){$('cmax').value=p[1];$('cuse').value=p[1];$('cw1').value=p[2];$('cw2').value=p[3]}}save()};
+const ce=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;ce.disconnect();if(S.name)$('cq').placeholder=S.name;$('csrc').textContent=S.src||'';$('cfx').disabled=cur==='TWD';draw();
+  try{RATE=(await(await fetch('https://open.er-api.com/v6/latest/USD')).json()).rates}catch{}try{await js('data/div.js')}catch{}await needFunds();ready=1;if($('cq').value)find();const f=S.id&&FM.get(S.id);if(f&&f.v.at(-1)[0]!==S.navd)choose(f);else{if(S.name&&RATE)setFx();draw()}});ce.observe($('calc'))}
 
 /* ---------- 設定 ---------- */
 const paint=()=>{document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'淺色':'深色'};paint();
@@ -591,16 +673,20 @@ const hbar=a=>{const m=Math.max(...a.map(x=>x[1]));return '<div class="hb">'+a.m
 const strip=(a,lg=1)=>`<div class="st" role="img" aria-label="${a.map(x=>x[0]+fmt(x[1],1)+'%').join('，')}">${a.map(x=>x[1]>0?`<i class="${x[2]||''}" style="width:${x[1]}%" title="${x[0]} ${fmt(x[1],1)}%"></i>`:'').join('')}</div>`+(lg?`<p class="lg">${a.map(x=>`<span><i class="${x[2]||''}"></i>${x[0]} ${fmt(x[1],1)}%</span>`).join('')}</p>`:'');
 const share=(r,n)=>{const t=r.reduce((s,x)=>s+x[1],0);return '<h3>持股比例</h3>'+strip([['前 10 大持股',t],['其他 '+(n-r.length).toLocaleString()+' 檔',100-t,'z']])+hbar(r)};
 $('whtbar').innerHTML=`<h3>川普媒體集團（DJT）股權</h3>${strip([['川普信託',22],['其他股東',78,'z']])}<h3 style="margin-top:20px">World Liberty Financial 母公司股權</h3>${strip([['DT Marks Defi',38.25],['其他持有人',61.75,'z']])}<p class="note" style="margin-bottom:20px">其他項目只申報金額區間，無法換算比例，所以不畫圖。</p>`;
+const trio=(cols,two)=>`<div class="trio${two?' two':''}">${cols.map(([h,a,none])=>`<div><h4>${h}</h4><ol>${a.map(([n,v,s1,s2,c])=>`<li><span>${n}</span><b class="${c||''}">${v}</b><small>${s1||''}</small><small>${s2||''}</small></li>`).join('')||`<li><small>${none||'沒有'}</small></li>`}</ol></div>`).join('')}</div>`;
+const signed=v=>(v>0?'+':'-')+fmt(Math.abs(v)/1e8,Math.abs(v)<1e8?2:1)+' 億';
+const instTrio=k=>{const f=window.INST?.[k];if(!f)return'<p class="note">這家的資料還沒下載</p>';const mv=a=>(a||[]).map(([n,v,p,t])=>[esc(n),signed(v),t||'持股數變動',p==null||t?'':(p>0?'+':'')+fmt(p,1)+'%',tone(v)]),why=f.pq?'明細下次自動更新後出現':'前一季保密，無法比較';return`<p class="note">${f.pq?`${f.pq} 與 ${f.q} 相比`:`截至 ${f.q}`}，金額單位為美元，以最新一季的股價換算</p>`+trio([['加碼前五名',mv(f.up),f.up?'本季沒有加碼':why],['減碼前五名',mv(f.dn),f.dn?'本季沒有減碼':why],['持倉比例前五名',f.top.slice(0,5).map(([n,v])=>[esc(n),fmt(v/f.total*100,1)+'%',fmt(v/1e8,Math.abs(v)<1e8?2:1)+' 億'])]])};
 const yi=v=>fmt(v/1e8,Math.abs(v)<1e8?2:1),wan=v=>fmt(v/1e4,0)+' 萬',got={};let tab=load('whale','watch'),fund=load('whfund','berkshire'),key='p',dir=-1,busy=false;
 $('whtr').innerHTML=TRUMP.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="o">${r[2]}</td></tr>`).join('');
 const inst=()=>{const f=(window.INST||{})[fund],n=FUND.find(x=>x[0]===fund);$('whname').textContent=n[1];
   $('whsrc').href='https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+CIK[fund]+'&type=13F-HR';
   const p=f?null:PRE[fund];$('whtbl').hidden=!f;$('whbar').innerHTML=f?share(f.top.slice(0,10).map(x=>[x[0],x[1]/f.total*100]),f.n):p?share(p.r,p.n)+`<p class="note">這一份先引用 <a href="${p.src[1]}" target="_blank" rel="noopener">${p.src[0]}</a> 對官方申報的整理，比例為四捨五入。</p>`:'';
   if(p){$('whsum').textContent=`截至 ${p.q}，持有 ${p.n} 筆，市值 ${yi(p.total)} 億美元。${p.filed} 申報。`;$('whmove').textContent='';return}
+  if(!f)$('whtrio').innerHTML='';
   if(!f){$('whsum').textContent='持股明細還沒下載，可先點「SEC 原始申報」看官方文件。';$('whrows').innerHTML='';$('whmove').textContent='';return}
   $('whsum').textContent=`截至 ${f.q}，持有 ${f.n.toLocaleString()} 檔，股票市值 ${yi(f.total)} 億美元${f.opt?`（另有選擇權名目 ${yi(f.opt)} 億）`:''}。${f.filed} 申報。${f.hold?'最新一季向證管會申請保密，這裡顯示最近一份公開資料。'+(f.pq?'':'前一季也保密，無法比較增減。'):''}`;
   $('whrows').innerHTML=f.top.map(([a,v,s,o])=>{const d=o?(s/o-1)*100:null;if(!f.pq)return `<tr><td>${esc(a)}</td><td>${yi(v)}</td><td>${fmt(v/f.total*100,1)}%</td><td>－</td></tr>`;return `<tr><td>${esc(a)}</td><td>${yi(v)}</td><td>${fmt(v/f.total*100,1)}%</td><td class="${d==null?'up':Math.abs(d)<.05?'':tone(d)}">${d==null?'新增':Math.abs(d)<.05?'不變':(d>0?'+':'')+fmt(d,1)+'%'}</td></tr>`}).join('');
-  const l=a=>a.map(x=>esc(x[0])).join('、');$('whmove').innerHTML=(f.new.length?`<b>本季新增最大：</b>${l(f.new)}<br>`:'')+(f.out.length?`<b>本季全數出清：</b>${l(f.out)}`:'')};
+  $('whtrio').innerHTML=f?.up?instTrio(fund):'';const l=a=>a.map(x=>esc(x[0])).join('、');$('whmove').innerHTML=(f.new.length?`<b>本季新增最大：</b>${l(f.new)}<br>`:'')+(f.out.length?`<b>本季全數出清：</b>${l(f.out)}`:'')};
 const tw=()=>{const H=window.HOLDERS;if(!H?.dates?.length){$('whdate').textContent='資料還沒下載，下次自動更新後會出現。';return}
   const two=H.dates.length>1,q=$('whq').value.trim().toLowerCase();$('whdate').textContent=`資料日 ${H.dates.at(-1)}`+(two?`，與 ${H.dates.at(-2)} 比較`:'。累積到第二週起，會顯示較上週增減');
   const rows=STOCKS.filter(s=>H.h[s[0]]?.at(-1)&&(q?s[0].toLowerCase().includes(q)||s[1].toLowerCase().includes(q):!s[0].startsWith('0'))).map(s=>{const a=H.h[s[0]],x=a.at(-1),y=a.at(-2);return{s,p:x[0],n:x[1],b:x[2],c:y?x[0]-y[0]:null}});
@@ -619,7 +705,7 @@ const coin=async()=>{const A=window.WHALES;if(!A?.length){$('whlive').textConten
   $('whpos').innerHTML=P.sort((a,b)=>b.v-a.v).slice(0,25).map(p=>`<tr><td><a href="https://app.hyperliquid.xyz/explorer/address/${esc(p.u)}" target="_blank" rel="noopener">${esc(p.u.slice(0,6)+'…'+p.u.slice(-4))}</a></td><td class="${p.z>0?'up':'dn'}">${p.z>0?'做多':'做空'} ${esc(p.c)}</td><td>${wan(p.v)}</td><td class="o">${p.l??'－'} 倍</td><td class="o">${p.e.toLocaleString('en-US',{maximumSignificantDigits:6})}</td><td class="${tone(p.g)}">${p.g>0?'+':''}${wan(p.g)}</td></tr>`).join('')};
 const usd=v=>Math.abs(v)>=1e8?fmt(Math.abs(v)/1e8,2)+' 億':fmt(Math.abs(v)/1e4,0)+' 萬',sideOf=v=>Math.abs(v)<1e3?'空手':(v>0?'多 ':'空 ')+usd(v),plus=v=>Math.abs(v)<1e3?'不變':(v>0?'+':'-')+usd(v);
 const actOf=(x,y)=>!x?'開倉':!y?'平倉':x<0&&y>0?'翻多':x>0&&y<0?'翻空':Math.abs(y)>Math.abs(x)?'加碼':'減碼',adr=u=>`<a href="https://app.hyperliquid.xyz/explorer/address/${esc(u)}" target="_blank" rel="noopener">${esc(u.slice(0,6)+'…'+u.slice(-4))}</a>`;
-let WS=null,live=null,ref=null,mine=[],timer=0,wbusy=false,bell=false;
+let wf=load('wwfund','bridgewater'),WS=null,live=null,ref=null,mine=[],timer=0,wbusy=false,bell=false;
 const grab=async list=>{const o={};let i=0;const run=async()=>{while(i<list.length){const u=list[i++];try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'clearinghouseState',user:u}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;o[u]=Object.fromEntries((await r.json()).assetPositions.map(({position:p})=>[p.coin,[+p.szi,+p.positionValue]]))}catch{}}};await Promise.all([1,2,3,4,5].map(run));return o};
 const diff=(a,b)=>{const o=[];for(const c of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[c]||[0,0],y=b[c]||[0,0],px=y[0]?y[1]/Math.abs(y[0]):x[1]/Math.abs(x[0]);if(px)o.push({c,x:x[0]*px,y:y[0]*px,big:Math.abs(y[0]-x[0])*px>=5e6&&Math.abs(y[0]-x[0])>=.2*Math.max(Math.abs(x[0]),Math.abs(y[0]))})}return o};
 const say=e=>e.k==='coin'?`${adr(e.w)} <b>${e.a} ${esc(e.c)}</b> ${sideOf(e.x)} → ${sideOf(e.y)}（<span class="${tone(e.y-e.x)}">${plus(e.y-e.x)}</span>）`:e.k==='inst'?`<b>${esc(FUND.find(f=>f[0]===e.w)?.[1]||e.w)}</b> 公布新季報，持股截至 ${esc(e.c)}`:e.k==='tw'?`<b>${esc(e.c)}（${esc(e.w)}）</b>${e.a} ${e.x}% → ${e.y}%`:`川普相關持股申報 ${esc(e.w)}，${esc(e.c)} 送件`;
@@ -628,18 +714,21 @@ const feed=()=>{const S=WS?.events||[];mine=mine.filter(m=>!S.some(e=>e.w===m.w&
 const compare=()=>{if(!WS)return;const now=live||WS.cur,C={},P=[];let n=0;for(const u of WS.list){const a=WS.prev[u],b=now[u]||WS.cur[u];if(!a||!b)continue;n++;for(const d of diff(a,b)){const t=C[d.c]??=[0,0];t[0]+=d.x;t[1]+=d.y;if(Math.abs(d.y-d.x)>=1e5)P.push({u,...d})}}
   const at=new Date(live?.at||WS.at*1000).toLocaleString('zh-TW',{hour12:false}),miss=WS.list.length-n;
   $('wwat').textContent=`${live?'即時讀取':'雲端檢查'}：${at}，比對 ${n} 個帳戶`+(miss?`。另有 ${miss} 個成交太頻繁，推算不出前一日部位，隔天起納入`:'');
-  const R=Object.entries(C).map(([c,[x,y]])=>({c,x,y,d:y-x})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,10),m=Math.max(1,...R.flatMap(r=>[Math.abs(r.x),Math.abs(r.y)])),i=v=>`<i class="${v<0?'s':''}" style="width:${Math.abs(v)/m*50}%;${v<0?'right':'left'}:50%"></i>`;
-  $('wwcoin').innerHTML=R.map(r=>`<div class="dv"><b>${esc(r.c)}</b><div class="ax" role="img" aria-label="前一日 ${sideOf(r.x)}，現在 ${sideOf(r.y)}">${i(r.x)}${i(r.y)}</div><span>${sideOf(r.x)} → ${sideOf(r.y)}</span><b class="${Math.abs(r.d)<1e3?'':tone(r.d)}">${plus(r.d)}</b></div>`).join('')||'<p class="note">還沒有可以比較的資料</p>';
-  $('wwpos').innerHTML=P.sort((a,b)=>Math.abs(b.y-b.x)-Math.abs(a.y-a.x)).slice(0,20).map(p=>`<tr><td>${adr(p.u)}</td><td><b>${actOf(p.x,p.y)}</b> ${esc(p.c)}<small class="mo">${sideOf(p.x)} → ${sideOf(p.y)}</small></td><td class="o">${sideOf(p.x)}</td><td class="o">${sideOf(p.y)}</td><td class="${tone(p.y-p.x)}">${plus(p.y-p.x)}</td></tr>`).join('')||'<tr><td colspan="5">今天還沒有超過 10 萬美元的調整</td></tr>'};
+  const R=Object.entries(C).map(([c,[x,y]])=>({c,x,y,d:y-x})),up=R.filter(r=>r.d>=1e3).sort((a,b)=>b.d-a.d).slice(0,5),dn=R.filter(r=>r.d<=-1e3).sort((a,b)=>a.d-b.d).slice(0,5),m=Math.max(1,...[...up,...dn].flatMap(r=>[Math.abs(r.x),Math.abs(r.y)])),i=v=>`<i class="${v<0?'s':''}" style="width:${Math.abs(v)/m*50}%;${v<0?'right':'left'}:50%"></i>`;
+  const bars=a=>a.map(r=>`<div class="dv"><b>${esc(r.c)}</b><div class="ax" role="img" aria-label="前一日 ${sideOf(r.x)}，現在 ${sideOf(r.y)}">${i(r.x)}${i(r.y)}</div><span>${sideOf(r.x)} → ${sideOf(r.y)}</span><b class="${tone(r.d)}">${plus(r.d)}</b></div>`).join('')||'<p class="note">今天沒有</p>';
+  const V={};let all=0;for(const u of WS.list){const b=now[u]||WS.cur[u]||{};for(const c in b){V[c]=(V[c]||0)+b[c][1];all+=b[c][1]}}const top=Object.entries(V).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('wwcoin').innerHTML=`<h4>淨部位增加前五名</h4>${bars(up)}<h4>淨部位減少前五名</h4>${bars(dn)}<h4>持倉比例前五名（多空合計，占 ${WS.list.length} 個帳戶總部位）</h4>${all?hbar(top.map(([c,v])=>[c,v/all*100])):''}`;
+  const row=p=>[adr(p.u)+' '+esc(p.c),plus(p.y-p.x),`${actOf(p.x,p.y)}　${sideOf(p.x)} → ${sideOf(p.y)}`,'',tone(p.y-p.x)];
+  $('wwpos').innerHTML=trio([['增加前五名',P.filter(p=>p.y>p.x).sort((a,b)=>(b.y-b.x)-(a.y-a.x)).slice(0,5).map(row),'今天還沒有'],['減少前五名',P.filter(p=>p.y<p.x).sort((a,b)=>(a.y-a.x)-(b.y-b.x)).slice(0,5).map(row),'今天還沒有']],1)};
 const poll=async()=>{if(wbusy||!WS)return;wbusy=true;const o=await grab(WS.list);wbusy=false;if(!Object.keys(o).length)return;const base=ref||WS.last||{},hit=[];
   for(const u in o){for(const d of diff(base[u]||o[u],o[u]))if(d.big)hit.push({t:Math.round(Date.now()/1000),k:'coin',w:u,c:d.c,a:actOf(d.x,d.y),x:d.x,y:d.y});base[u]??=o[u];for(const h of hit)if(h.w===u){if(o[u][h.c])base[u][h.c]=o[u][h.c];else delete base[u][h.c]}for(const c in o[u])base[u][c]??=o[u][c]}
   ref=base;live=o;Object.defineProperty(live,'at',{value:Date.now()});mine=[...hit,...mine];compare();feed();
   if(hit.length&&bell)try{new Notification(`巨鯨調整 ${hit.length} 筆`,{body:hit.slice(0,4).map(e=>`${e.a} ${e.c}：${sideOf(e.x)} → ${sideOf(e.y)}`).join('\n'),tag:'whale'})}catch{}};
 const state=async()=>{try{const r=await fetch('https://raw.githubusercontent.com/s910004sam-netizen/Finance1/watch/watch.json?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const s=await r.json();if(WS&&WS.day!==s.day)ref=null;WS=s;feed();compare();return true}catch{if(!WS)$('wwat').textContent='監測資料還沒準備好，請幾分鐘後再打開';return false}};
 const rest=async()=>{for(const[k,f]of[['INST','inst'],['HOLDERS','holders']])if(!window[k])try{await js(`data/${f}.js`)}catch{}
-  $('wwinst').innerHTML=FUND.map(([k,n])=>{const f=window.INST?.[k];if(!f)return'';const a=f.pq?f.top.map(([c,v,s,o])=>[c,o==null?v:(s-o)/(s||1)*v,o==null]):[],up=a.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0],dn=[...a.filter(x=>x[1]<0),...(f.pq?f.out.map(x=>[x[0],-x[1],true]):[])].sort((x,y)=>x[1]-y[1])[0],t=(x,w)=>x?`${esc(x[0])}${x[2]?'（'+w+'）':''}<br><span class="${tone(x[1])}">${plus(x[1])}</span>`:'－';return`<tr><td>${n}</td><td class="o">${f.q}</td><td>${t(up,'新增')}</td><td>${t(dn,'出清')}</td></tr>`}).join('');
-  const H=window.HOLDERS,D=H?.dates||[];if(D.length<2)$('wwtw').innerHTML=`<p class="note">目前只有 ${D[0]||'0'} 一週的資料。集保公布下一週後，這裡會列出大戶增減最多的股票並發出提醒。</p>`;
-  else{const r=STOCKS.filter(s=>!s[0].startsWith('0')&&H.h[s[0]]?.at(-1)&&H.h[s[0]].at(-2)).map(s=>{const h=H.h[s[0]];return[s,h.at(-2)[0],h.at(-1)[0],h.at(-1)[0]-h.at(-2)[0]]}).sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])).slice(0,10);$('wwtw').innerHTML=`<div class="scroll"><table><thead><tr><th>股票</th><th>${D.at(-2)}</th><th>${D.at(-1)}</th><th>差異</th></tr></thead><tbody>${r.map(([s,x,y,d])=>`<tr><td>${esc(s[1])} ${s[0]}</td><td>${fmt(x)}%</td><td>${fmt(y)}%</td><td class="${tone(d)}">${d>0?'+':''}${fmt(d)}</td></tr>`).join('')}</tbody></table></div>`}
+  if(!$('wwfund').children.length)pills('wwfund',FUND,v=>v===wf,v=>{wf=v;store('wwfund',v);$('wwinst').innerHTML=instTrio(wf)});$('wwinst').innerHTML=instTrio(wf);
+  const H=window.HOLDERS,D=H?.dates||[],hs=STOCKS.filter(s=>!s[0].startsWith('0')&&H?.h[s[0]]?.at(-1)).map(s=>{const a=H.h[s[0]],y=a.at(-1)[0],x=a.at(-2)?.[0];return{s,y,x,d:x==null?null:y-x}}),hr=r=>[esc(r.s[1])+' '+r.s[0],(r.d>0?'+':'')+fmt(r.d),`${fmt(r.x)}% → ${fmt(r.y)}%`,'',tone(r.d)],hd=hs.filter(r=>r.d),wait='集保公布下一週資料後出現';
+  $('wwtw').innerHTML=`<p class="note">${D.length>1?`${D.at(-2)} 與 ${D.at(-1)} 相比，單位為百分點`:`目前只有 ${D[0]||'0'} 一週的資料`}</p>`+trio([['增加前五名',hd.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,5).map(hr),wait],['減少前五名',hd.filter(r=>r.d<0).sort((a,b)=>a.d-b.d).slice(0,5).map(hr),wait],['千張大戶持股比例前五名',[...hs].sort((a,b)=>b.y-a.y).slice(0,5).map(r=>[esc(r.s[1])+' '+r.s[0],fmt(r.y)+'%'])]]);
   const T=WS?.sec?.trump||[];$('wwtr').innerHTML=(T.length?T.slice(0,5).map(x=>`<a href="https://www.sec.gov/Archives/edgar/data/${x.cik}/${x.acc.replace(/-/g,'')}/" target="_blank" rel="noopener">${esc(x.d)}　${esc(x.form)}</a>`).join('<br>'):'近期沒有新的申報')+'<br>只監測美國證管會的持股申報。加密貨幣與證券明細出自一年一次的財產申報，無法監測。'};
 const watch=async()=>{if(!timer)timer=setInterval(async()=>{if(!bell&&(tab!=='watch'||page!=='whale'||document.hidden))return;await poll();if(Date.now()/1000-(WS?.at||0)>900)state()},60000);if(await state())poll();rest()};
 $('wwon').onclick=async()=>{if(!('Notification'in window)){$('wwmsg').textContent='這個瀏覽器不支援桌面通知，請用 GitHub 通知。';return}bell=await Notification.requestPermission()==='granted';$('wwon').textContent=bell?'桌面通知已開啟':'開啟桌面通知';$('wwon').setAttribute('aria-pressed',bell);if(!bell)$('wwmsg').textContent='瀏覽器沒有允許通知，請到瀏覽器的網站設定開啟。';else{$('wwmsg').textContent='桌面通知只在這個網頁開著時有效，每分鐘檢查一次。關掉網頁後，改由 GitHub 通知提醒。';if(!timer)watch()}};
