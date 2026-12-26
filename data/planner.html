@@ -25,6 +25,7 @@ header{background:var(--panel);border-bottom:1px solid #3a4048}header .w{padding
 .ls{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:6px}.ls button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;font-size:14px;line-height:1.45}.ls button:hover{background:#22262b}.ls p{padding:10px}.ls small{color:var(--dim);font-size:13px;display:block}.cur{background:var(--bg);padding:10px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
 nav a{flex:none;padding:10px 16px;min-height:44px;color:var(--dim);text-decoration:none;font-weight:500}
+nav a em{font-style:normal;font-size:12px;border:1px solid #6b727b;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}#wip{padding-block:72px;text-align:center}#wip h2{font-size:26px;margin-bottom:8px}#wip .b{margin-top:22px}
 nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--new)}
 main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding-block:24px 40px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}#bar{display:none;position:fixed;inset:auto 0 0;background:#164a88;padding:10px 16px;gap:10px;justify-content:space-between;align-items:center;font-size:20px;color:#fff;text-decoration:none;z-index:2}#bar small{font-size:14px}
@@ -38,7 +39,7 @@ main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;p
 .b{background:none;border:1px solid #6b727b;border-radius:6px;padding:0 14px}.b.p{background:#fff;color:#0b0c0e;border-color:#fff;font-weight:700}
 </style>
 <header><div class="w"><div class="hd"><h1>客戶試算室</h1><div class="seg" id="seg" role="group" aria-label="版本切換"><button id="adv">顧問版</button><button id="cli">客戶版</button></div></div>
-<nav aria-label="試算項目"><a href="#mortgage">房貸減壓</a><a href="#debt">債務整合</a><a href="#policy">保單現金流</a><a href="#retire">退休缺口</a><a href="#goal">目標存錢</a></nav></div></header>
+<nav aria-label="試算項目"><a href="#mortgage">房貸減壓</a><a href="#debt">債務整合<em>開發中</em></a><a href="#policy">保單現金流<em>開發中</em></a><a href="#retire">退休缺口<em>開發中</em></a><a href="#goal">目標存錢<em>開發中</em></a></nav></div></header>
 <main class="w"><div class="pane in"><h2 class="ph">輸入資料</h2><section id="form" aria-label="輸入客戶數字"></section></div>
 <style>
 .big{display:grid;grid-template-columns:1fr 1fr;gap:2px}
@@ -68,6 +69,7 @@ footer{background:var(--panel);border-top:1px solid #3a4048;padding-block:20px 4
 <p class="dim" id="note"></p><div class="scroll yr"><table id="tb"></table></div></details>
 <div class="act"><button class="b p" id="mk">生成圖卡</button><button class="b" id="reset">還原範例數字</button><span id="msg" class="dim" role="status"></span></div>
 <div id="cv" hidden><div class="seg" id="ths" role="group" aria-label="圖卡風格"></div><img id="ci" alt="試算結果圖卡"><div class="act"><button class="b p" id="dl" hidden>下載圖卡</button><span class="dim" id="ct2">也可以在圖片上長按或按右鍵儲存。</span></div></div></section></main>
+<section id="wip" class="w" hidden><h2 id="wt"></h2><p class="dim">這個項目還在製作，完成後會在這裡開放。</p><button class="b" id="wb">使用房貸減壓</button></section>
 <a id="bar" href="#mortgage"><span class="n" id="bv"></span><small>看完整結果</small></a>
 <footer><div class="w dim"><p>初始數字是範例。結果僅供討論，不構成貸款承諾、投資建議或報酬保證。</p><details><summary>資料來源與試算說明</summary><p>輸入內容不會儲存或傳出。</p>
 <p>利率參考（2026 年 12 月查詢）：五大銀行 11 月新承做房貸平均 2.357%（<a href="https://www.cna.com.tw/news/afe/202612220265.aspx">中央社</a>）；房仲彙整首購族中位數約 2.73%、第二戶約 2.92%（<a href="https://ec.ltn.com.tw/article/breakingnews/5675355">自由財經</a>）。理財型房貸各銀行約 2.5% 至 4.2% 起，貸款期間從每年續約到 20 年不等（<a href="https://www.housefeel.com.tw/article/%e7%90%86%e8%b2%a1%e5%9e%8b%e6%88%bf%e8%b2%b8-%e4%bf%a1%e8%b2%b8-%e5%88%a9%e7%8e%87-%e5%be%aa%e7%92%b0%e4%bf%a1%e7%94%a8%e9%a1%8d%e5%ba%a6/">housefeel 整理</a>）。央行 12 月 17 日升息半碼，請以銀行最新報價為準。</p>
@@ -244,7 +246,10 @@ function render(){syncDraw(document.activeElement);
  $('key').innerHTML=c.series.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[0]}</span>`).join('');
  const cols=[...c.series,...(c.extra||[])];$('tb').innerHTML=`<thead><tr><th></th>${cols.map(s=>`<th>${s[0]}</th>`).join('')}</tr></thead><tbody>${c.xs.map(x=>`<tr><td>${c.xl(x)}</td>${cols.map((s,i)=>`<td>${i<c.series.length?val(c,s[1](x)):wan(s[1](x))}</td>`).join('')}</tr>`).join('')}</tbody>`;
  $('cv').hidden=true;draw()}
-function go(to){const h=typeof to=='string'?to:location.hash.slice(1);if(h=='client'){locked=true;S.ui.client=true}tab=F[h]?h:'mortgage';$('seg').hidden=locked;$('adv').setAttribute('aria-pressed',!S.ui.client);$('cli').setAttribute('aria-pressed',S.ui.client);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('msg').textContent='';form();render()}
+/* 已開放的項目；完成一項就把代號加進來，並移除上方選單的「開發中」 */
+const READY=['mortgage'];
+function go(to){const h=typeof to=='string'?to:location.hash.slice(1);if(h=='client'){locked=true;S.ui.client=true}tab=F[h]?h:'mortgage';$('seg').hidden=locked;$('adv').setAttribute('aria-pressed',!S.ui.client);$('cli').setAttribute('aria-pressed',S.ui.client);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('msg').textContent='';const wip=!READY.includes(tab);document.querySelector('main').hidden=wip;$('wip').hidden=!wip;if(wip){$('wt').textContent=document.querySelector(`nav a[href="#${tab}"]`).firstChild.textContent+'開發中';return}form();render()}
+$('wb').onclick=()=>go('mortgage');
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(a.hash.slice(1))}});
 for(const[i,v]of[['adv',false],['cli',true]])$(i).onclick=()=>{if(locked)return;S.ui.client=v;try{localStorage.setItem('fin-client',JSON.stringify(v))}catch{}go(tab)};
 $('form').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.dataset.h){const[i,f]=t.dataset.h.split(','),h=S.port.rows[i];if(f=='u'){h.u=t.value;return render()}h[f]=clamp(parseFloat(t.value)||0,0,{w:100,y0:30,sf:10}[f]);if(f=='w'){S.port.auto=false;$('tw').textContent=totT();$('tw').className=sumW()==100?'':'bad'}return render()}if(['pq','pt','pd'].includes(t.id)){Q={q:$('pq').value,t:$('pt').value,d:$('pd').checked};return listing()}
