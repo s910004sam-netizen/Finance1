@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<base target="_blank"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客戶試算室</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#15171a;--line:#30343a;--ink:#f3f5f7;--dim:#a9b0b8;--old:#e66767;--new:#3987e5;--in:#f3f5f7;--zero:#a9b0b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+.n{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dim{color:var(--dim);font-size:14px}.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{display:none!important}h1{font-size:26px!important}footer{padding-bottom:24px!important}</style></head><body>
+<style>
+header{background:var(--panel);border-bottom:1px solid #3a4048}header .w{padding-block:20px 0}h1{font-size:clamp(26px,4vw,36px);line-height:1.15}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.seg{display:flex;border:1px solid #6b727b;border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 14px;color:var(--dim)}.seg button[aria-pressed=true]{background:#fff;color:#0b0c0e;font-weight:700}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}.pk{padding:0}.pk input[type=search],.pk select{width:100%;height:44px;background:var(--bg);border:1px solid #6b727b;border-radius:6px;padding:0 10px;font-size:16px;margin-top:6px}.pk label.c{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.pk input[type=checkbox]{width:20px;height:20px;accent-color:var(--new)}
+.hd1{background:var(--bg);border:1px solid #3a4048;border-radius:8px;padding:10px 12px;margin-bottom:10px}.hd1 small{display:block;font-size:13px;color:var(--dim);line-height:1.45;margin-top:2px}.ht{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;font-size:15px;line-height:1.4}.ht .b{flex:none;padding:0 10px;font-size:14px}.h3{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:8px}.h3 label{font-size:13px;color:var(--dim)}.h3 input{width:100%;height:44px;background:var(--panel);border:1px solid #6b727b;border-radius:6px;padding:0 8px;font-size:16px;text-align:right;color:var(--ink)}.tw{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}.tw .b{flex:none}.bad{color:#ff9d9d}
+.al td:first-child{white-space:normal;min-width:9em}.al .sm td{font-weight:700;border-top:2px solid #6b727b}
+.h3 .um{grid-column:1/-1}.h3 select{width:100%;height:44px;background:var(--panel);border:1px solid #6b727b;border-radius:6px;padding:0 8px;font-size:15px;color:var(--ink)}.ls em{font-style:normal;font-size:13px;background:#164a88;border-radius:4px;padding:1px 6px;margin-right:6px}
+.ls{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:6px}.ls button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;font-size:14px;line-height:1.45}.ls button:hover{background:#22262b}.ls p{padding:10px}.ls small{color:var(--dim);font-size:13px;display:block}.cur{background:var(--bg);padding:10px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
+nav a{flex:none;padding:10px 16px;min-height:44px;color:var(--dim);text-decoration:none;font-weight:500}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--new)}
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding-block:24px 40px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#bar{display:flex!important}}#bar{display:none;position:fixed;inset:auto 0 0;background:#164a88;padding:10px 16px;gap:10px;justify-content:space-between;align-items:center;font-size:20px;color:#fff;text-decoration:none;z-index:2}#bar small{font-size:14px}
+#form h2{font-size:16px;margin:0 -14px 2px;padding:9px 14px;background:#272c33;border-bottom:1px solid #3a4048}.ph{margin:0 0 14px!important;font-size:20px!important;padding-bottom:8px;border-bottom:3px solid #6b727b}#out>.ph{border-color:var(--new)}
+#form{display:grid;gap:14px}.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid #3a4048;border-radius:10px;padding:0 14px 16px;overflow:clip}.g>*{grid-column:1/-1}.g>.f:not(.wide){grid-column:auto}
+.f{display:flex;flex-direction:column;justify-content:flex-end}.f label{font-size:14px;line-height:1.35;margin-bottom:4px}.f small{color:var(--dim);font-size:13px;margin-left:5px}
+.f input,.debt input{width:100%;height:44px;background:var(--bg);border:1px solid #6b727b;border-radius:6px;padding:0 10px;font-size:16px;text-align:right}#lim{font-size:13px;margin-top:4px}
+.debt{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.debt input{width:100%}.debt .nm{text-align:left}.debt .b{flex:none;white-space:nowrap}.debt .top{grid-column:1/-1;display:flex;gap:8px}
+.debt label{font-size:13px;color:var(--dim)}
+.b{background:none;border:1px solid #6b727b;border-radius:6px;padding:0 14px}.b.p{background:#fff;color:#0b0c0e;border-color:#fff;font-weight:700}
+</style>
+<header><div class="w"><div class="hd"><h1>客戶試算室</h1><div class="seg" id="seg" role="group" aria-label="版本切換"><button id="adv">顧問版</button><button id="cli">客戶版</button></div></div>
+<nav aria-label="試算項目"><a href="#mortgage">房貸減壓</a><a href="#debt">債務整合</a><a href="#policy">保單現金流</a><a href="#retire">退休缺口</a><a href="#goal">目標存錢</a></nav></div></header>
+<main class="w"><div class="pane in"><h2 class="ph">輸入資料</h2><section id="form" aria-label="輸入客戶數字"></section></div>
+<style>
+.big{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.big>div{padding:18px clamp(14px,2.5vw,28px) 20px;background:var(--panel)}
+.big>div+div{background:#164a88}.big b{display:block;font-size:clamp(30px,6.2vw,64px);line-height:1.1}.big>div+div .dim{color:#dce9f8}
+.say{font-size:19px;font-weight:500;padding:18px 0 4px;line-height:1.5}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding:14px 0 20px}
+.st b{display:block;font-size:21px;line-height:1.3}
+#out h2{font-size:19px;margin:18px 0 4px}
+.way{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 14px;padding:11px 0;border-top:1px solid var(--line)}
+.way p{font-size:15px;color:var(--dim)}.br{display:flex;align-items:center;gap:10px}.br i{height:18px;border-radius:0 4px 4px 0}.br span{white-space:nowrap}.way p b{color:var(--ink)}
+.warn{border:1px solid var(--old);padding:10px 14px;margin:12px 0;font-size:15px;border-radius:6px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+#ch{position:relative}svg{display:block;width:100%;height:270px}svg text{fill:var(--dim);font-size:13px}
+.tot{background:#0f1a2a;border:2px solid var(--new);border-radius:10px;padding:18px clamp(14px,2.5vw,24px);margin:14px 0 8px}#out .tot h2{margin:0 0 10px;font-size:21px}.tr{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}.tr i{display:block;height:26px;border-radius:0 4px 4px 0}.tr b{font-size:clamp(22px,3.6vw,34px);line-height:1.2;white-space:nowrap}.tot .sum{font-size:20px;font-weight:700;padding:8px 0 6px}
+.cmp th,.cmp td{padding:10px 8px;font-size:15px}.cmp td:first-child{white-space:normal}.cmp td:nth-child(3),.cmp th:nth-child(3){background:#12294a}.cmp .k td{font-size:20px;font-weight:700;padding-block:14px;background:#1b2027;border-block:2px solid var(--new);color:var(--ink)}.cmp .k td:first-child{border-left:2px solid var(--new)}.cmp .k td:last-child{border-right:2px solid var(--new);color:#8fc0ff}.cmp .k td:nth-child(3){background:#164a88}.cmp td:last-child{color:var(--dim)}
+@media(max-width:480px){.cmp th,.cmp td{padding:9px 5px;font-size:13px}.cmp .k td{font-size:15px;padding-block:12px}}
+.card,#out details{background:#111316;border:1px solid #3a4048;border-radius:10px;margin:16px 0}.card{padding:4px clamp(12px,2vw,20px) 16px}#out .card h2{margin:14px 0 10px}#out details{padding:0 clamp(12px,2vw,20px)}#out details[open]{padding-bottom:18px}#out summary{padding:14px 0}#out details[open]>summary{border-bottom:1px solid #3a4048;margin-bottom:12px}#res>.st{background:#111316;border:1px solid #3a4048;border-radius:10px;padding:16px clamp(12px,2vw,20px);margin:14px 0}.big{border-radius:10px;overflow:hidden}.big>div:first-child{background:#272c33}footer details{border-top:1px solid var(--line)}summary{font-weight:500}.yr{max-height:340px;overflow-y:auto;margin-top:10px}
+#tip{position:absolute;top:4px;pointer-events:none;background:#000;border:1px solid #6b727b;border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap}
+summary{cursor:pointer;padding:12px 0;min-height:44px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}#cv{margin-top:14px}#ths{width:fit-content;margin-bottom:12px}#ci{display:block;width:100%;max-width:420px;border:1px solid #3a4048;border-radius:10px}
+@media(max-width:480px){.way{grid-template-columns:1fr}}
+footer{background:var(--panel);border-top:1px solid #3a4048;padding-block:20px 40px}footer p{max-width:75ch;margin-bottom:8px}footer a{color:#8fbcf2}
+</style>
+<section id="out" class="pane"><h2 class="ph">試算結果</h2><div id="res" aria-live="polite"></div>
+<details id="cd"><summary>圖表與逐年數字</summary><h2 id="ct"></h2><div class="key" id="key"></div><div id="ch"><svg id="svg" role="img" aria-labelledby="ct"></svg><div id="tip" hidden></div></div>
+<p class="dim" id="note"></p><div class="scroll yr"><table id="tb"></table></div></details>
+<div class="act"><button class="b p" id="mk">生成圖卡</button><button class="b" id="reset">還原範例數字</button><span id="msg" class="dim" role="status"></span></div>
+<div id="cv" hidden><div class="seg" id="ths" role="group" aria-label="圖卡風格"></div><img id="ci" alt="試算結果圖卡"><div class="act"><button class="b p" id="dl" hidden>下載圖卡</button><span class="dim" id="ct2">也可以在圖片上長按或按右鍵儲存。</span></div></div></section></main>
+<a id="bar" href="#mortgage"><span class="n" id="bv"></span><small>看完整結果</small></a>
+<footer><div class="w dim"><p>初始數字是範例。結果僅供討論，不構成貸款承諾、投資建議或報酬保證。</p><details><summary>資料來源與試算說明</summary><p>輸入內容不會儲存或傳出。</p>
+<p>利率參考（2026 年 12 月查詢）：五大銀行 11 月新承做房貸平均 2.357%（<a href="https://www.cna.com.tw/news/afe/202612220265.aspx">中央社</a>）；房仲彙整首購族中位數約 2.73%、第二戶約 2.92%（<a href="https://ec.ltn.com.tw/article/breakingnews/5675355">自由財經</a>）。理財型房貸各銀行約 2.5% 至 4.2% 起，貸款期間從每年續約到 20 年不等（<a href="https://www.housefeel.com.tw/article/%e7%90%86%e8%b2%a1%e5%9e%8b%e6%88%bf%e8%b2%b8-%e4%bf%a1%e8%b2%b8-%e5%88%a9%e7%8e%87-%e5%be%aa%e7%92%b0%e4%bf%a1%e7%94%a8%e9%a1%8d%e5%ba%a6/">housefeel 整理</a>）。央行 12 月 17 日升息半碼，請以銀行最新報價為準。</p>
+<p>淨值與配息資料每天自動更新<span id="upd"></span>。來源：金融監督管理委員會、集保結算所、證券投資信託暨顧問商業同業公會、臺灣證券交易所、櫃買中心，依<a href="https://data.gov.tw/license">政府資料開放授權條款</a>利用。標的名稱請向業務人員索取。</p>
+<p>試算採本息平均攤還、固定利率；理財型房貸只計利息。鑑價、成數、理財型利率與配息率都是可調整的假設。轉貸費用為預估值，另須確認原貸款有無提前清償違約金。能否核貸、年限、成數與寬限期由銀行決定。</p></details></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nt=x=>Math.round(x).toLocaleString('en-US'),wan=x=>{const v=x/1e4;return (Math.abs(v)<100?+v.toFixed(1):Math.round(v)).toLocaleString('en-US')+' 萬'};
+const ym=m=>{m=Math.ceil(m-1e-6);const y=Math.floor(m/12),r=m%12;return (y?y+' 年':'')+(r?(y?' ':'')+r+' 個月':'')||'0 個月'};
+/* 計算核心 */
+const pmt=(P,r,n)=>{const i=r/1200;return n<=0?0:i?P*i/(1-Math.pow(1+i,-n)):P/n};
+const pv=(p,r,n)=>{const i=r/1200;return i?p*(1-Math.pow(1+i,-n))/i:p*n};
+const nper=(P,r,p)=>{const i=r/1200;if(!i)return P/p;return p<=P*i?Infinity:-Math.log(1-P*i/p)/Math.log(1+i)};
+const fvA=(i,n)=>i?(Math.pow(1+i,n)-1)/i:n;
+const mon=r=>Math.pow(1+r/100,1/12)-1;
+const plan=(P,r,n,g)=>{g=Math.min(g,n-1);const a=P*r/1200,b=pmt(P,r,n-g);return{first:g?a:b,after:b,g,n,total:a*g+b*(n-g),
+  pay:m=>m<g?a:m<n?b:0,bal:m=>m<=g?P:m>=n?0:pv(b,r,n-m)}};
+const D={ui:{client:false},port:{auto:true,rows:[{w:100,y0:8,sf:3,id:'AGIF-FVGM',n:'',t:'境外基金',cur:'USD',nav:8.0182,nd:'2026-12-23',rr:'3',fr:'每月',y:10.85,pr:82,dd:'2026-12-15'}]},mortgage:{val:1300,ltv:75,bal:700,rate:2.7,yrs:19,nrate:2.7,nyrs:30,grace:0,draw:275,auto:true,lrate:3,fee:3},
+debt:{rows:[['信用貸款',80,6,60],['車貸',50,5,48],['信用卡分期',20,14,24]],rate:3.2,yrs:15,fee:3},
+policy:{prem:200,yrs:10},
+retire:{age:40,ret:65,end:90,exp:50000,pen:20000,sav:200,now:10000,ra:5,rb:3,inf:2},
+goal:{amt:300,yrs:10,sav:30,r:4,late:3}};
+const F={mortgage:[['房屋與原房貸'],['val','房屋鑑價','萬',10,50000,1,5000],['ltv','可貸成數','%',10,90,1],['bal','剩餘本金','萬',1,30000,1,3000],['rate','目前利率','%',0,15,.01,6],['yrs','剩餘年數','年',1,40,1],
+['第一步：原房貸轉貸'],['nrate','新利率','%',0,15,.01,6],['nyrs','新貸款年限','年',1,40,1],['grace','寬限期','年',0,5,1],['fee','轉貸費用預估','萬',0,50,.1,20],
+['第二步：理財型房貸'],['draw','可動用金額','萬',0,30000,.1,2000],['lrate','利率','%',0,15,.01,8],
+['第三步：投入金融工具'],['@']],
+debt:[['整合成一筆'],['rate','新利率','%',0,20,.01,10],['yrs','新貸款年限','年',1,30,1],['fee','費用預估','萬',0,50,.1,20]],
+policy:[['投入金額'],['prem','自有資金保費','萬',30,10000,1,1000],['yrs','試算年數','年',1,30,1],['連結標的配置'],['@']],
+retire:[['時間'],['age','目前年齡','歲',18,80,1],['ret','退休年齡','歲',30,85,1],['end','規劃到幾歲','歲',60,110,1],['退休後每月（以今天物價計）'],['exp','生活費','元',0,1000000,1000,200000],['pen','勞保、勞退等收入','元',0,500000,1000,100000],['目前準備'],['sav','已準備的退休金','萬',0,100000,1,3000],['now','目前每月存','元',0,1000000,500,100000],['假設'],['ra','退休前年報酬','%',0,15,.1,12],['rb','退休後年報酬','%',0,10,.1],['inf','通膨率','%',0,10,.1,6]],
+goal:[['目標'],['amt','目標金額','萬',1,100000,1,3000],['yrs','幾年後要用','年',1,40,1],['sav','已經有','萬',0,100000,1,1000],['r','假設年報酬','%',0,15,.1,12],['late','如果晚幾年開始','年',0,39,1,20]]};
+let S=structuredClone(D),tab='mortgage',cur=null;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* 標的選擇：funds.json 每列為 [代碼,名稱,類型,幣別,淨值,淨值日,風險等級,配息頻率,年化配息率,本金占比,除息日] */
+let DB=null,dbErr=false,Q={q:'',t:'',d:false},locked=false;
+const nk=x=>String(x).normalize('NFKC').toLowerCase(),HIST='AGIF-FVGM';
+const obj=r=>({id:r[0],n:r[1],t:r[2],cur:r[3],nav:r[4],nd:r[5],rr:r[6],fr:r[7],y:r[8],pr:r[9],dd:r[10]});
+const A1=i=>'工具 '+String.fromCharCode(65+i),tg=h=>h.u?'（配權）':'',nm=(h,i)=>(S.ui.client?A1(i):h.n||h.id)+tg(h);
+const sumW=()=>+S.port.rows.reduce((a,h)=>a+(+h.w||0),0).toFixed(2);
+const even=()=>{const R=S.port.rows,e=Math.floor(1000/R.length)/10;R.forEach((h,i)=>h.w=i<R.length-1?e:+(100-e*(R.length-1)).toFixed(1));S.port.auto=true};
+/* 組合加總：比例先換算成合計 100%。k 為每 1 元扣申購費後實際投入，y 為加權配息率 */
+const mix=fee=>{const t=sumW()||1,H=S.port.rows.map((h,i)=>{const w=(+h.w||0)/t,k=w/(1+(fee?+h.sf||0:0)/100);const z=k*(+h.y0||0)/100;return{h,i,w,k,d:h.u?0:z,z:h.u?z:0}}),k=H.reduce((a,x)=>a+x.k,0),d=H.reduce((a,x)=>a+x.d,0),kn=H.filter(x=>x.d>0),all=kn.length&&kn.every(x=>x.h.pr!=null);return{H,k:sumW()?k:0,y:k?d/k*100:0,pr:all?kn.reduce((a,x)=>a+x.d*x.h.pr,0)/d:null}};
+const y2=v=>+v.toFixed(2),prT=()=>{const p=mix(tab=='mortgage').pr;return p>0?`最近一次配息約 ${Math.round(p)}% 來自本金${S.port.rows.length>1?'（依配息金額加權）':''}，`:'配息可能來自本金，'};
+const totT=()=>{const t=sumW();return t==100?'比例合計 100%':`比例合計 ${t}%，${t?'目前先依比例換算成 100% 計算，請調整。':'請填入比例。'}`};
+const picker=()=>{const c=S.ui.client,R=S.port.rows,m=tab=='mortgage';return `<div class="pk">${R.map((h,i)=>`<div class="hd1"><div class="ht"><b>${esc(c?A1(i):h.n||'讀取中')}</b>${!c&&R.length>1?`<button class="b" data-rm="${i}" aria-label="移除${esc(h.n)}">移除</button>`:''}</div>${c?'':`<small>${esc(h.id)}，${esc(h.t)}，${esc(h.cur||'幣別未提供')}，${h.y?`官方配息換算年化約 ${h.y}%`:'沒有官方配息資料，請自行填配息率'}</small>`}<div class="h3">${[['w','比例'],['y0','年配息率'],...(m?[['sf','手續費']]:[])].map(([k,l])=>`<label>${l} %<input type="number" inputmode="decimal" step="any" min="0" id="h${i}-${k}" data-h="${i},${k}" value="${h[k]}"></label>`).join('')}<label class="um">配息方式<select id="h${i}-u" data-h="${i},u"><option value="">領現金</option><option value="1"${h.u?' selected':''}>配權（轉成單位數）</option></select></label></div></div>`).join('')}
+ <div class="tw"><span id="tw" class="${sumW()==100?'':'bad'}">${totT()}</span>${R.length>1?'<button class="b" id="ev">平均分配</button>':''}</div>${c?'':`<input type="search" id="pq" aria-label="搜尋並加入標的" placeholder="搜尋並加入標的" value="${esc(Q.q)}"><div class="p2"><select id="pt" aria-label="標的類型">${['全部類型','境外基金','境內基金','台股 ETF','配權型'].map((x,i)=>`<option value="${i?x:''}"${Q.t==(i?x:'')?' selected':''}>${x}</option>`).join('')}</select><label class="c"><input type="checkbox" id="pd"${Q.d?' checked':''}>只看有配息資料</label></div><div class="ls" id="pl"></div>`}</div>`};
+const listing=()=>{const el=$('pl');if(!el)return;if(!DB){el.innerHTML=`<p class="dim">${dbErr?'標的清單讀取失敗，請重新整理頁面。':'標的清單讀取中'}</p>`;return}
+ let w=nk(Q.q).split(/\s+/).filter(Boolean),only=Q.t=='配權型';if(w.some(x=>x.includes('配權'))){only=true;w=w.map(x=>x.replace(/配權型?/,'')).filter(Boolean)}
+ el.hidden=!w.length&&!Q.t&&!Q.d&&!only;$('pq').placeholder=`搜尋並加入標的（共 ${DB.length.toLocaleString()} 檔）`;if(el.hidden)return;
+ const h=DB.filter(r=>(only&&Q.t=='配權型'||!Q.t||r[2]==Q.t)&&(!(Q.d||only)||r[8])&&w.every(x=>r.k.includes(x)));
+ if(w.length){const z=r=>{const c=nk(r[0]);return c==w[0]?0:c.startsWith(w[0])?1:2};h.sort((a,b)=>z(a)-z(b))}
+ const L=[];for(const r of h.slice(0,50)){if(!only)L.push([r,0]);if(r[8])L.push([r,1])}
+ el.innerHTML=h.length?`<p class="dim">找到 ${h.length.toLocaleString()} 檔${h.length>50?'，先列 50 檔，請再加關鍵字':''}</p>`+L.map(([r,u])=>`<button data-pick="${esc(r[0])}" data-pt="${esc(r[2])}" data-u="${u||''}">${u?'<em>配權</em>':''}${esc(r[1])}<small>${esc(r[0])}，${esc(r[3]||'幣別未提供')}${r[8]?`，年化配息約 ${r[8]}%，${u?'配息轉成單位數':'領現金'}`:''}</small></button>`).join(''):'<p class="dim">找不到符合的標的。</p>'};
+let busy=null;const lib=n=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=n+'.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+const FQ={每日:12,每月:12,每季:4,每半年:2,每年:1,每周:52},tail=(d,v)=>{for(let i=v.length-1;i>=0;i--)if(v[i])return[d[i],v[i]];return['',0]};
+const build=()=>{const O=window.OFFSHORE||{dates:[],f:[]},F=window.FUNDS||{dates:[],f:[]},E=window.ETFTW||{dates:[],f:[]},V=window.DIV||{},A=[];
+ for(const x of O.f){const[nd,nav]=tail(O.dates,x[7]),q=V[x[0]];let y=null;if(q&&nav)y=+(((/^每[日月周]$/.test(q[0])?q[1]:q[4])*(FQ[q[0]]||0))/nav*100).toFixed(2)||null;A.push([x[0],x[1],'境外基金',x[3],nav,nd,String(x[6]||'').replace('RR',''),q?q[0]:null,y,q?q[3]:null,q?q[2]:null])}
+ for(const x of F.f)if(!/ETF/.test(x[1])||/連結|組合/.test(x[1])){const[nd,nav]=tail(F.dates,x[4]);A.push([x[0],x[1],'境內基金',x[3],nav,nd,'',null,null,null,null])}
+ for(const x of E.f){const[nd,nav]=tail(E.dates,x[2]);A.push([x[0],x[1],'台股 ETF','TWD',nav,nd,'',null,null,null,null])}return A};
+const load=()=>{if(DB||S.ui.client)return listing();busy??=Promise.all(['offshore','funds','etf','div'].map(lib)).then(()=>{const a=build();if(!a.length)throw 0;a.forEach(r=>r.k=nk(r[1]+' '+r[0]));DB=a;for(const h of S.port.rows){const m=a.find(r=>r[0]==h.id&&r[2]==h.t);if(m)Object.assign(h,obj(m))}form();render()}).catch(()=>{dbErr=true;busy=null;listing()});listing()};
+const choose=(r,u)=>{const p=obj(r),R=S.port.rows;if(R.some(h=>h.id==p.id&&h.t==p.t&&!h.u==!u)){$('pl').innerHTML='<p class="dim">這檔已經在組合裡，請選其他標的。</p>';return}
+ if(R.length>=10){$('pl').innerHTML='<p class="dim">最多 10 檔，請先移除一檔。</p>';return}
+ R.push({...p,u:u?1:'',w:Math.max(0,+(100-sumW()).toFixed(1)),y0:p.y&&p.y<=30?p.y:0,sf:p.t=='台股 ETF'?.14:3});if(S.port.auto)even();Q.q='';form();render()};
+const alloc=(amt,fee)=>{const X=mix(fee);return X.H.length<2&&!X.H[0]?.z?'':`<div class="card"><h2>金融工具配置</h2><div class="scroll"><table class="al"><thead><tr><th>標的</th><th>比例</th><th>${fee?'投入金額（扣手續費後）':'投入金額'}</th><th>年配息率</th><th>每月領現金</th><th>每月配權（約值）</th></tr></thead><tbody>${X.H.map(x=>`<tr><td>${esc(nm(x.h,x.i))}</td><td>${y2(x.w*100)}%</td><td>${wan(amt*x.k)}</td><td>${y2(+x.h.y0||0)}%</td><td>${nt(amt*x.d/12)} 元</td><td>${x.z?nt(amt*x.z/12)+' 元':'－'}</td></tr>`).join('')}<tr class="sm"><td>合計</td><td>100%</td><td>${wan(amt*X.k)}</td><td>${y2(X.y)}%<small>（現金）</small></td><td>${nt(amt*X.k*X.y/1200)} 元</td><td>${X.H.some(x=>x.z)?nt(amt*X.H.reduce((a,x)=>a+x.z,0)/12)+' 元':'－'}</td></tr></tbody></table></div>${X.H.some(x=>x.z)?'<p class="dim">配權是把配息換成單位數，不會領到現金，所以不能抵銷房貸。配權後每單位淨值會相應下降，這裡依「投資市值不變」計算，不把增加的單位數當成獲利。</p>':''}</div>`};
+const mixT=()=>{const X=mix(tab=='mortgage');return X.H.length<2&&!X.H[0]?.z?'':`配置：${X.H.map(x=>`${A1(x.i)} ${y2(x.w*100)}%（配息率 ${y2(+x.h.y0||0)}%${x.h.u?'，配權不領現金':''}）`).join('、')}\n`};
+const roomOf=m=>Math.max(0,Math.floor((m.val*m.ltv/100-m.bal)*10+1e-6)/10);
+const syncDraw=skip=>{const m=S.mortgage,x=roomOf(m);m.draw=m.auto?x:Math.min(m.draw,x);if(tab!='mortgage')return;
+ document.querySelectorAll('#form [data-k="draw"]').forEach(o=>{o.max=x;if(o!==skip)o.value=m.draw});
+ const h=$('lim');if(h)h.textContent=x?`上限 ${x.toLocaleString()} 萬 ＝ 鑑價 ${m.val.toLocaleString()} 萬 × ${m.ltv}% − 剩餘本金 ${m.bal.toLocaleString()} 萬。自動帶入，可往下調。`:'目前沒有增值空間：鑑價乘上成數沒有超過剩餘本金。'};
+const row=([k,l,u,a,b,s,m])=>k=='@'?picker():!l?`<h2>${k}</h2>`:`<div class="f${k=='draw'?' wide':''}"><label for="${tab}-${k}">${l}<small>${u}</small></label><input type="number" inputmode="decimal" id="${tab}-${k}" data-k="${k}" min="${a}" max="${b}" step="any" value="${S[tab][k]}">${k=='draw'?'<p class="dim" id="lim"></p>':''}</div>`;
+function form(){
+ const G=[];for(const f of F[tab]){if(f.length==1&&f[0]!='@')G.push([]);G[G.length-1].push(row(f))}const rows=G.map(g=>`<section class="g">${g.join('')}</section>`).join('');
+ $('form').innerHTML=(tab=='debt'?`<section class="g"><h2>目前的債務</h2>`+S.debt.rows.map((r,i)=>`<div class="debt"><div class="top"><input class="nm" aria-label="債務名稱" id="d${i}-0" data-d="${i},0" value="${esc(r[0])}"><button class="b" data-del="${i}" aria-label="刪除${esc(r[0])}">刪除</button></div>${['餘額（萬）','利率（%）','剩餘月數'].map((l,j)=>`<label>${l}<input type="number" inputmode="decimal" step="any" id="d${i}-${j+1}" data-d="${i},${j+1}" value="${r[j+1]}"></label>`).join('')}</div>`).join('')+`<button class="b" id="add">新增一筆債務</button></section>`:'')+rows;load()}
+const big=(a,b,c,d,x='',y='')=>`<div class="big"><div><span>${a}</span><b class="n">${b}</b><span class="dim">${x||'元'}</span></div><div><span>${c}</span><b class="n">${d}</b><span class="dim">${y||'元'}</span></div></div>`;
+const say=t=>`<p class="say">${t}</p>`,warn=t=>`<p class="warn">${t}</p>`;
+const st=a=>`<div class="st">${a.map(([l,v,h])=>`<div><span class="dim">${l}</span><b class="n">${v}</b>${h?`<span class="dim">${h}</span>`:''}</div>`).join('')}</div>`;
+const avg=(p,y)=>{let s=0;for(let m=0;m<12;m++)s+=p(y*12+m);return s/12};
+const seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const cost=(d)=>d>=0?`總共多付約 ${wan(d)}`:`總共少付約 ${wan(-d)}`;
+const fund=()=>{const R=S.port.rows,H=R.findIndex(h=>h.id==HIST);return `<h2>金融工具的官方數字</h2><div class="scroll"><table class="al"><thead><tr><th>標的</th><th>官方年化配息率</th><th>配息來自本金</th><th>風險等級</th><th>幣別</th></tr></thead><tbody>${R.map((h,i)=>`<tr><td>${esc(nm(h,i))}</td><td>${h.y?`約 ${h.y}%`:'無資料'}</td><td>${h.pr==null?'未提供':`約 ${Math.round(h.pr)}%`}</td><td>${h.rr?`RR${esc(h.rr)}`:'未提供'}</td><td>${esc(h.cur||'未提供')}</td></tr>`).join('')}</tbody></table></div>`+
+ (H>=0?`<h2>${esc(nm(R[H],H))}歷年含息報酬</h2>`+[[2021,11.71],[2022,-19.72],[2023,17.33],[2024,9.94],[2025,10.53]].map(([y,v])=>`<div class="way"><b>${y} 年</b><div class="br"><i style="width:${Math.abs(v)/19.72*60}%;background:var(${v<0?'--old':'--new'})"></i><span class="n">${v}%</span></div></div>`).join('')+'<p class="dim">年化約 5.0%，未扣申購費。相當比重投資非投資等級高風險債券。</p>':'')+
+ (R.length>1||H<0?'<p class="dim">其他標的沒有官方長期含息報酬資料，請查閱公開說明書。分散配置不能保證不虧損。</p>':'')+(R.some(h=>h.y>30)?warn('有標的換算年化配息率超過 30%，可能含一次性配息，沒有自動帶入，請自行填寫。'):'')+
+ `<p class="dim">外幣標的有匯率風險。配息可能來自本金，過去配息與績效不代表未來。正式說明時，須提供標的名稱與公開說明書。</p><div class="act"><button class="b" data-y="o">套用官方配息率</button>${R.length<2?'<button class="b" data-y="8">套用 8%</button>':''}</div>`};
+const drop20=()=>S.port.rows.length==1&&S.port.rows[0].id==HIST?['若重演 2022 年的 -19.72%',.1972]:['若市值下跌 20%',.2];
+const calc={
+mortgage(s){
+ const X=mix(true);s={...s,yld:X.y};
+ const P=s.bal*1e4,N=Math.round(s.nyrs*12),o=plan(P,s.rate,s.yrs*12,0),w=plan(P,s.nrate,N,s.grace*12),fee=s.fee*1e4;
+ const cap=s.val*1e4*s.ltv/100,room=Math.max(0,cap-P),R=s.draw*1e4,li=R*s.lrate/1200,I=R*X.k,inc=I*s.yld/1200,net=w.first+li-inc,cut=Math.round(o.first)-Math.round(net);
+ const V=m=>I,bur=m=>w.pay(m)+li-V(m)*s.yld/1200;
+ const at=y=>w.first+li-I*y/1200;
+ const pts=[...new Set([1,5,10,20,s.nyrs])].filter(y=>y<=s.nyrs),endV=V(N);
+ const max=Math.max(s.yrs,s.nyrs),bars=[['新房貸月繳',w.first,'+','--new'],['理財型房貸利息',li,'+','--new'],['投資現金流',inc,'−','--in']],bm=Math.max(1,...bars.map(b=>b[1]));
+ const ys=s.yld?[s.yld,s.yld*.75,s.yld*.5,0]:[0];
+ const M=s.yrs*12,wsum=k=>{let t=0;for(let m=0;m<k;m++)t+=bur(m);return t},rd=(x,u)=>u=='y'?x:u=='w'?(Math.abs(x)<1e6?Math.round(x/1e3)*1e3:Math.round(x/1e4)*1e4):Math.round(x),df=(a,b,u)=>{const x=rd(b,u)-rd(a,u),f=u=='y'?Math.abs(x)+' 年':u=='w'?wan(Math.abs(x)):nt(Math.abs(x))+' 元';return Math.abs(x)<.5?'相同':(x>0?'增加 ':'減少 ')+f},vv=(x,u)=>u=='y'?x+' 年':u=='w'?wan(x):nt(x)+' 元';
+ const later=Math.max(M,w.g),cmp=[['房貸月繳',o.first,w.first,'','k'],['理財型房貸利息',0,li],['配息收入（抵銷用）',0,inc],['每月實際負擔',o.first,net,'','k'],...(w.g?[['寬限期後每月負擔',o.pay(w.g),bur(w.g)]]:[]),...(N>M?[[`第 ${s.yrs+1} 年起每月負擔`,0,bur(later)]]:[]),['房貸還清年限',s.yrs,s.nyrs,'y'],
+  ['房屋總負債',P,P+R,'w'],['金融工具市值（假設不變）',0,I,'w'],['借款總利息',o.total-P,w.total-P+li*N,'w'],[`前 ${s.yrs} 年累計實際支出`,o.total,wsum(M)+fee,'w','k'],[`第 ${s.nyrs} 年底剩餘負債`,o.bal(N),R,'w']];
+ const cmpH=`<div class="card"><h2>規劃前與規劃後</h2><div class="scroll"><table class="cmp"><thead><tr><th>項目</th><th>規劃前</th><th>規劃後</th><th>差異</th></tr></thead><tbody>${cmp.map(([l,a,b,u,k])=>`<tr class="${k||''}"><td>${l}</td><td>${vv(a,u)}</td><td>${vv(b,u)}</td><td>${df(a,b,u)}</td></tr>`).join('')}</tbody></table></div><p class="dim">規劃後以現金年配息率 ${y2(s.yld)}%、投資市值不變計算；累計支出已含轉貸費用 ${wan(fee)}，並扣除配息。配息不保證，完全沒有配息時，每月負擔為 ${nt(at(0))} 元。</p></div>`;
+ const Hz=Math.max(s.yrs,s.nyrs),ta=o.total,tb=wsum(Hz*12)+fee,td=rd(tb,'w')-rd(ta,'w'),tm=Math.max(ta,tb,1),left=rd(tb,'w')+rd(R,'w')-rd(I,'w'),tz=tb+inc*Hz*12;
+ const totH=`<div class="tot"><h2>${Hz} 年累計實際支出</h2>${[['規劃前',ta,'--old'],['規劃後',tb,'--new']].map(([l,v,c])=>`<div class="tr"><span>${l}</span><div><i style="width:${Math.max(0,v)/tm*100}%;background:var(${c})"></i></div><b class="n">${wan(v)}</b></div>`).join('')}<p class="sum">${td?`規劃後累計${td<0?'少付':'多付'} ${wan(Math.abs(td))}`:'兩者相同'}</p><p class="dim">現金配息率 ${y2(s.yld)}%、市值不變時，已扣除配息並計入轉貸費用。${R?`${Hz} 年後還要償還理財型房貸 ${wan(R)}；以金融工具市值 ${wan(I)} 償還後，總支出約 ${wan(left)}。若完全沒有配息，累計支出為 ${wan(tz)}，另加償還本金。`:''}</p></div>`;
+ return{html:big('規劃前每月負擔',nt(o.first),'規劃後每月實際負擔',nt(net),'元',net<0?'元，負數代表每月淨流入':'元，第一個月，配息如假設時')+
+ say(`${cut>=0?`每月負擔少 ${nt(cut)} 元`:`每月負擔反而多 ${nt(-cut)} 元`}。`)+totH+cmpH+alloc(R,true)+(R?warn(`配息與本金都沒有保證，配息可能來自本金。${drop20()[0]}，會虧損約 ${wan(I*drop20()[1])}，但 ${wan(R)} 的借款仍要還。貸款以房屋擔保，繳不出來時房子可能被法拍。`):'')+`<details id="more"><summary>計算過程與風險細節</summary>`+
+ `<h2>每月怎麼算出來</h2>`+bars.map(([l,v,g,c])=>`<div class="way"><b>${g} ${l}</b><div class="br"><i style="width:${v/bm*68}%;background:var(${c})"></i><span class="n">${nt(v)} 元</span></div></div>`).join('')+
+ (room<=0?warn('目前沒有增值空間，無法動用理財型房貸，只能試算轉貸。'):'')+
+ 
+ (s.nyrs>30?warn('超過 30 年的房貸，依銀行法原則上限於無自用住宅者購買自用住宅，轉貸多半不適用。'):'')+
+ st([['增值空間',wan(room),`${wan(s.val*1e4)} × ${s.ltv}% − ${wan(P)}`],['房屋總負債',`${wan(P)} → ${wan(P+R)}`],['只做轉貸的月繳',nt(w.first)+' 元'],['轉貸費用',wan(fee),cut>0&&fee?`約 ${Math.ceil(fee/cut)} 個月省回`:'']])+
+ (R?`<h2>時間拉長後</h2><p class="dim">假設投資市值、配息率和匯率都不變。${prT()}實際市值可能下降，配息也會跟著變少。</p><div class="scroll"><table><thead><tr><th>時間</th><th>每月配息</th><th>每月負擔</th><th>投資市值（假設不變）</th></tr></thead><tbody>${pts.map(y=>`<tr><td>第 ${y} 年底</td><td>${nt(V(y*12-1)*s.yld/1200)} 元</td><td>${nt(bur(y*12-1))} 元</td><td>${wan(V(y*12))}</td></tr>`).join('')}</tbody></table></div><p>第 ${s.nyrs} 年底，若市值不變，投資仍有 ${wan(endV)}，理財型房貸仍欠 ${wan(R)}，${endV>=R?'足以償還':`還差 ${wan(R-endV)}`}。</p>`:'')+
+ fund()+warn('這裡假設直接申購金融工具。依保險招攬規定，業務員不得勸誘客戶以貸款繳交保費，所以這個流程不適用於投資型保單。')+
+ `<h2>如果配息不如預期（第一個月）</h2>`+ys.map(y=>{const v=at(y);return`<div class="way"><b>配息率 ${y2(y)}%</b><p>每月負擔 <b>${nt(v)} 元</b>，${v<=o.first?`比規劃前少 ${nt(o.first-v)} 元`:`比規劃前多 ${nt(v-o.first)} 元`}。</p></div>`}).join('')+
+ (R?`<p class="dim">配息率低於 ${s.lrate}% 時，這筆投資付不起自己的借款利息。</p>`:'')+`</details>`,
+ ct:'每月負擔多少、繳到哪一年',step:1,xs:seq(0,Math.ceil(max)-1),xl:x=>`第 ${x+1} 年`,end:max,tick:x=>x+' 年',u:'元',
+ series:[['規劃前',x=>avg(o.pay,x),'--old'],['規劃後（配息如假設）',x=>avg(bur,x),'--new'],['規劃後（完全沒配息）',x=>avg(w.pay,x)+li,'--zero']],
+ extra:[['規劃前年底房貸餘額',x=>o.bal((x+1)*12)],['規劃後年底負債（含理財型）',x=>w.bal((x+1)*12)+R],['投資市值（假設不變）',x=>V((x+1)*12)]],
+ note:R?`理財型房貸只繳利息，所以 ${s.nyrs} 年後仍欠 ${wan(R)} 本金，要靠投資部位或其他資金償還。圖中假設投資市值不變、期間都能續約、利率不變。`:'',
+ card:{t:'房貸減壓試算',a:['規劃前每月負擔',nt(o.first)+' 元'],b:['規劃後每月負擔',nt(net)+' 元'],d:[`${Hz} 年累計實際支出差異`,td?`${td<0?'少付':'多付'} ${wan(Math.abs(td))}`:'相同',`${wan(ta)} → ${wan(tb)}`],n:R?`假設現金年配息率 ${y2(s.yld)}%、市值不變，配息與本金均無保證。${Hz} 年後另須償還 ${wan(R)} 本金。僅供參考。`:'僅供參考，實際條件以銀行核定為準。'}}},
+debt(s){
+ const L=s.rows.map(r=>({P:(+r[1]||0)*1e4,r:+r[2]||0,n:Math.max(1,Math.round(+r[3]||1))})).filter(x=>x.P>0),P=L.reduce((a,x)=>a+x.P,0);
+ const ps=L.map(x=>plan(x.P,x.r,x.n,0)),old=ps.reduce((a,p)=>a+p.first,0),io=ps.reduce((a,p)=>a+p.total,0)-P,N=Math.round(s.yrs*12),w=plan(P,s.rate,N,0),iw=w.total-P,fee=s.fee*1e4,d=iw+fee-io;
+ const k=P?nper(P,s.rate,Math.max(old,w.first)):0,ik=P?Math.max(old,w.first)*k-P:0,mx=Math.max(1,Math.ceil(Math.max(N,...L.map(x=>x.n))/12)),cut=Math.round(old)-Math.round(w.first),ar=P?L.reduce((a,x)=>a+x.P*x.r,0)/P:0;
+ return{html:big('現在每月合計',nt(old),'整合後月繳',nt(w.first))+say(!P?'請先輸入至少一筆債務。':cut>=0?`每月少繳 ${nt(cut)} 元，${cost(d)}。`:`整合後每月反而多繳 ${nt(-cut)} 元，${cost(d)}。`)+
+ st([['債務總額',wan(P)],['平均利率',`${ar.toFixed(2)}% → ${s.rate}%`],['原本還要付的利息',wan(io)],['整合後利息加費用',wan(iw+fee)]])+
+ (P&&cut>0?`<h2>更省的做法：整合後照原本金額繼續繳</h2><p>每月維持 ${nt(old)} 元，約 ${ym(k)} 就能還清，利息加費用 ${wan(ik+fee)}，比不整合${ik+fee<io?'少付':'多付'} ${wan(Math.abs(io-ik-fee))}。</p>`:'')+
+ warn('若用房屋增貸來整合，信用貸款會變成以房屋擔保。日後繳不出來，房子可能被法拍。'),
+ ct:'每月要繳多少、繳到哪一年',step:1,xs:seq(0,mx-1),xl:x=>`第 ${x+1} 年`,end:mx,tick:x=>x+' 年',u:'元',series:[['現在',x=>ps.reduce((a,p)=>a+avg(p.pay,x),0),'--old'],['整合後',x=>avg(w.pay,x),'--new']],
+ card:{t:'債務整合試算',a:['現在每月合計',nt(old)+' 元'],b:['整合後月繳',nt(w.first)+' 元'],d:['利息加費用差異',`${d>=0?'多付':'少付'} ${wan(Math.abs(d))}`,`${wan(io)} → ${wan(iw+fee)}`],n:`以利率 ${s.rate}%、${s.yrs} 年計算。僅供參考，實際條件以銀行核定為準。`}}},
+policy(s){
+ const X=mix(false);s={...s,yld:X.y};
+ const P=s.prem*1e4,N=s.yrs*12,fr=[.26,.25,.24],sc=[13,11,10,4],flat=s.prem<244?100:0;
+ let v=P,D=0,C=0;const A=[[P,0,0]],dv=[];
+ for(let m=0;m<N;m++){const f=Math.min(v,v*(fr[Math.floor(m/12)]||0)/100+flat);v-=f;C+=f;const d=v*s.yld/1200;dv.push(d);D+=d;if((m+1)%12==0)A.push([v,D,C])}
+ const rate=y=>sc[Math.max(1,y)-1]||0,out=y=>A[y][0]*(1-rate(y)/100),net=out(s.yrs)+D-P,pts=[...new Set([1,3,5,10,20,s.yrs])].filter(y=>y<=s.yrs).sort((a,b)=>a-b);
+ return{html:big('第一個月配息',nt(dv[0]),`第 ${s.yrs} 年底每月配息`,nt(dv[N-1]))+
+ say(`假設市值不變，${s.yrs} 年累計領到配息 ${wan(D)}，此時解約可拿回 ${wan(out(s.yrs))}。合計比投入的保費${net>=0?'多':'少'} ${wan(Math.abs(net))}。`)+
+ st([['保單管理費累計',wan(C),flat?'含每月 100 元':'保費達 244 萬，免收每月 100 元'],['第 1 年底解約可拿回',wan(out(1)),`另已領配息 ${wan(A[1][1])}`],['解約費用','13%、11%、10%、4%','第 1 至第 4 年，之後為 0%'],['加權年配息率',`${y2(s.yld)}%`,`${S.port.rows.length} 檔，${prT().slice(0,-1)}`]])+
+ alloc(P,false)+`<details id="more"><summary>逐期明細</summary><p class="dim">假設投資市值、配息率和匯率都不變，只扣除保單管理費和解約費用。${prT()}實際市值可能下降，配息也會跟著變少。</p><div class="scroll"><table><thead><tr><th>時間</th><th>每月配息</th><th>累計配息</th><th>解約可拿回</th></tr></thead><tbody>${pts.map(y=>`<tr><td>第 ${y} 年底</td><td>${nt(dv[y*12-1])} 元</td><td>${wan(A[y][1])}</td><td>${wan(out(y))}</td></tr>`).join('')}</tbody></table></div></details>`+
+ warn('本頁只適用自有資金，不適用以貸款或保單借款繳交保費。配息與本金都沒有保證，'+drop20()[0]+'，保單價值會同步下跌。實際可連結的標的以保單為準。')+
+ `<p class="dim">管理費：第 1 至 3 年每月依保單價值收 0.26%、0.25%、0.24%。以變額年金試算，不含壽險保障。正式說明時，須提供保險公司、商品名稱與完整費用文件。</p>`,
+ ct:'領到的配息加上解約可拿回的錢',xs:seq(0,s.yrs),xl:x=>`第 ${x} 年底`,tick:x=>x+' 年',u:'',money:1,
+ series:[['只看解約可拿回',out,'--old'],['加上累計配息',x=>out(x)+A[x][1],'--new'],['投入的保費',()=>P,'--zero']],
+ card:{t:'保單現金流試算',a:['第一個月配息',nt(dv[0])+' 元'],b:[`第 ${s.yrs} 年底每月配息`,nt(dv[N-1])+' 元'],d:[`${s.yrs} 年累計配息`,wan(D),`屆時解約可拿回 ${wan(out(s.yrs))}`],n:`保費 ${s.prem.toLocaleString()} 萬（自有資金），假設現金年配息率 ${y2(s.yld)}%、市值不變。配息可能來自本金，配息與本金均無保證。僅供參考。`}}},
+retire(s){
+ const ret=Math.max(s.ret,s.age+1),end=Math.max(s.end,ret+1),Y=(ret-s.age)*12,Z=(end-ret)*12,a=mon(s.ra),b=mon(s.rb),f=mon(s.inf),q=(1+b)/(1+f)-1;
+ const net=Math.max(0,s.exp-s.pen)*Math.pow(1+f,Y),need=net*(q?(1-Math.pow(1+q,-Z))/q*(1+q):Z),have=s.sav*1e4*Math.pow(1+a,Y)+s.now*fvA(a,Y),gap=need-have,want=Math.max(0,s.now+gap/fvA(a,Y));
+ const sim=c=>{let x=s.sav*1e4,o=[x],dry=null;for(let m=0;m<Y+Z;m++){if(m<Y)x=x*(1+a)+c;else{x-=net*Math.pow(1+f,m-Y);if(x<-1&&dry==null)dry=s.age+m/12;x=Math.max(0,x)*(1+b)}if((m+1)%12==0)o.push(x)}return{o,dry}};
+ const A=sim(s.now),B=sim(want),y=x=>Math.round(x-s.age);
+ return{html:big('目前每月存',nt(s.now),'需要每月存',nt(want))+say(gap>0?`照目前做法，退休金約在 ${Math.floor(A.dry??end)} 歲用完。每月再多存 ${nt(want-s.now)} 元，可以用到 ${end} 歲。`:`照目前做法，退休金可以用到 ${end} 歲，退休時還多出約 ${wan(-gap)}。`)+
+ (ret!=s.ret||end!=s.end?warn('年齡順序有誤，已暫時用最接近的合理年齡計算。'):'')+
+ st([['退休時需要',wan(need)],['退休時會有',wan(have)],[gap>0?'缺口':'多出',wan(Math.abs(gap))],['退休時每月生活費',nt(s.exp*Math.pow(1+f,Y))+' 元','已計入通膨']])+
+ `<p class="dim">假設勞保、勞退等收入也隨通膨調整。報酬率是假設值，實際可能更低，也可能虧損。</p>`,
+ ct:'退休金在每個年齡還剩多少',xs:seq(s.age,end),xl:x=>x+' 歲',tick:x=>x+' 歲',u:'',money:1,series:[['照目前做法',x=>A.o[y(x)],'--old'],['補足後',x=>B.o[y(x)],'--new']],
+ card:{t:'退休缺口試算',v:'存',a:['目前每月存',nt(s.now)+' 元'],b:['需要每月存',nt(want)+' 元'],d:[gap>0?'退休時的缺口':'退休時多出',wan(Math.abs(gap)),`需要 ${wan(need)}，會有 ${wan(have)}`],n:`${ret} 歲退休，規劃到 ${end} 歲。假設年報酬退休前 ${s.ra}%、退休後 ${s.rb}%，通膨 ${s.inf}%，報酬無保證。僅供參考。`}}},
+goal(s){
+ const i=mon(s.r),n=s.yrs*12,l=Math.min(s.late,s.yrs-1)*12,G=Math.max(0,s.amt*1e4-s.sav*1e4*Math.pow(1+i,n)),p=G/fvA(i,n),q=G/fvA(i,n-l);
+ const f=(c,z)=>x=>s.sav*1e4*Math.pow(1+i,x*12)+(x*12>z?c*fvA(i,x*12-z):0),bad=pmtBad(s,n);
+ return{html:big(`晚 ${l/12} 年才開始，每月要存`,nt(q),'現在開始，每月存',nt(p))+say(G?`早 ${l/12} 年開始，每月少存 ${nt(q-p)} 元，也能在 ${s.yrs} 年後達成 ${s.amt.toLocaleString()} 萬。`:`現有的錢照假設報酬成長，${s.yrs} 年後就能達標，不必再存。`)+
+ st([['自己要存入',wan(p*n+s.sav*1e4),'含已經有的'],['假設報酬帶來',wan(s.amt*1e4-p*n-s.sav*1e4)],['晚開始要多存入',wan(q*(n-l)-p*n)],['若報酬是 0%',nt(bad)+' 元','現在開始每月存']])+`<p class="dim">報酬率是假設值，實際可能更低，也可能虧損。越接近要用錢的時間，越不適合承擔波動。</p>`,
+ ct:'累積金額怎麼長到目標',xs:seq(0,s.yrs),xl:x=>`第 ${x} 年底`,tick:x=>x+' 年',u:'',money:1,series:[[`晚 ${l/12} 年開始`,f(q,l),'--old'],['現在開始',f(p,0),'--new']],
+ card:{t:'目標存錢試算',v:'存',a:[`晚 ${l/12} 年開始，每月存`,nt(q)+' 元'],b:['現在開始，每月存',nt(p)+' 元'],d:['早點開始，累計少投入',wan(q*(n-l)-p*n),`${s.yrs} 年後準備 ${s.amt.toLocaleString()} 萬`],n:`假設年報酬 ${s.r}%，報酬無保證。僅供參考。`}}}};
+function pmtBad(s,n){return Math.max(0,s.amt-s.sav)*1e4/n}
+const val=(c,v)=>c.money?wan(v):nt(v)+' 元';
+let geo=null;
+function draw(){
+ const c=cur;if(!c)return;const W=$('svg').clientWidth;if(!W)return;const H=270,l=62,r=14,t=14,b=30,X0=c.xs[0],X1=c.step?c.end:c.xs[c.xs.length-1];
+ const raw=Math.max(1,...c.series.flatMap(s=>c.xs.map(s[1])))*1.04,e=Math.pow(10,Math.floor(Math.log10(raw/4))),st=[1,2,2.5,5,10].map(k=>k*e).find(k=>k*4>=raw)||10*e,M=Math.ceil(raw/st)*st,lo=Math.min(0,...c.series.flatMap(s=>c.xs.map(s[1]))),m0=lo<0?Math.floor(lo/st)*st:0;
+ const x=v=>l+(v-X0)/((X1-X0)||1)*(W-l-r),y=v=>H-b-(v-m0)/(M-m0)*(H-t-b);let g='';
+ for(let v=m0;v<=M+1e-9;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${c.money||M>=1e5?(v/1e4).toLocaleString()+'萬':nt(v)}</text>`;
+ const sp=[1,2,5,10,20].find(k=>(X1-X0)/k<=(W-l-r)/58)||20;for(let v=X0;v<=X1;v+=sp)g+=`<text x="${x(v)}" y="${H-8}" text-anchor="middle">${c.tick(v)}</text>`;
+ for(const s of c.series){let p='';c.xs.forEach((q,i)=>{const Y=y(s[1](q));p+=c.step?(i?`V${Y}`:`M${x(q)} ${Y}`)+`H${x(Math.min(q+1,X1))}`:(i?'L':'M')+x(q)+' '+Y});
+  if(c.step&&s[2]!='--zero')g+=`<path d="${p}V${y(0)}H${x(X0)}Z" fill="var(${s[2]})" opacity=".16"/>`;g+=`<path d="${p}" fill="none" stroke="var(${s[2]})" stroke-width="2.5" ${s[2]=='--zero'?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`}
+ $('svg').innerHTML=g+`<line id="cx" y1="${t}" y2="${H-b}" stroke="#fff" opacity="0"/>`;geo={x,l,r,W,X0,X1}}
+function render(){syncDraw(document.activeElement);
+ cur=calc[tab](S[tab]);const c=cur;const op=$('more')?.open;$('res').innerHTML=c.html;if(op&&$('more'))$('more').open=true;$('ct').textContent=c.ct;$('bv').textContent=[...document.querySelectorAll('.big b')].map(b=>b.textContent).join(' → ')+' 元';$('note').textContent=c.note||'';$('tip').hidden=true;
+ $('key').innerHTML=c.series.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[0]}</span>`).join('');
+ const cols=[...c.series,...(c.extra||[])];$('tb').innerHTML=`<thead><tr><th></th>${cols.map(s=>`<th>${s[0]}</th>`).join('')}</tr></thead><tbody>${c.xs.map(x=>`<tr><td>${c.xl(x)}</td>${cols.map((s,i)=>`<td>${i<c.series.length?val(c,s[1](x)):wan(s[1](x))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('cv').hidden=true;draw()}
+function go(to){const h=typeof to=='string'?to:location.hash.slice(1);if(h=='client'){locked=true;S.ui.client=true}tab=F[h]?h:'mortgage';$('seg').hidden=locked;$('adv').setAttribute('aria-pressed',!S.ui.client);$('cli').setAttribute('aria-pressed',S.ui.client);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('msg').textContent='';form();render()}
+document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(a.hash.slice(1))}});
+for(const[i,v]of[['adv',false],['cli',true]])$(i).onclick=()=>{if(locked)return;S.ui.client=v;try{localStorage.setItem('fin-client',JSON.stringify(v))}catch{}go(tab)};
+$('form').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.dataset.h){const[i,f]=t.dataset.h.split(','),h=S.port.rows[i];if(f=='u'){h.u=t.value;return render()}h[f]=clamp(parseFloat(t.value)||0,0,{w:100,y0:30,sf:10}[f]);if(f=='w'){S.port.auto=false;$('tw').textContent=totT();$('tw').className=sumW()==100?'':'bad'}return render()}if(['pq','pt','pd'].includes(t.id)){Q={q:$('pq').value,t:$('pt').value,d:$('pd').checked};return listing()}
+ if(k){const f=F[tab].find(x=>x[0]==k),v=parseFloat(t.value);let q=clamp(isFinite(v)?v:f[3],f[3],f[4]);if(f[5]==1&&/年|歲/.test(f[2]))q=Math.round(q);S[tab][k]=q;if(tab=='mortgage'){if(['val','ltv','bal'].includes(k))S.mortgage.auto=true;if(k=='draw')S.mortgage.auto=q>=roomOf(S.mortgage)}document.querySelectorAll(`#form [data-k="${k}"]`).forEach(o=>o!==t&&(o.value=q))}
+ else if(t.dataset.d){const[i,j]=t.dataset.d.split(',').map(Number);S.debt.rows[i][j]=j?clamp(parseFloat(t.value)||0,0,[0,1e5,30,480][j]):t.value}
+ render()});
+$('form').addEventListener('change',e=>{const t=e.target;if(t.dataset.h){const[i,f]=t.dataset.h.split(',');t.value=S.port.rows[i][f]}else if(t.dataset.k)t.value=S[tab][t.dataset.k];else if(t.dataset.d){const[i,j]=t.dataset.d.split(',');t.value=S.debt.rows[i][j]}});
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pick){const m=DB.find(r=>r[0]==b.dataset.pick&&r[2]==b.dataset.pt);if(m)choose(m,b.dataset.u);return}if(b.id=='ev')even();else if(b.dataset.rm){S.port.rows.splice(+b.dataset.rm,1);if(S.port.auto||S.port.rows.length==1)even()}else if(b.id=='add')S.debt.rows.push(['新的債務',10,5,36]);else if(b.dataset.del)S.debt.rows.splice(+b.dataset.del,1);form();render()});
+$('bar').onclick=e=>{e.preventDefault();$('out').scrollIntoView()};
+$('res').addEventListener('click',e=>{const y=e.target.dataset?.y;if(y){for(const h of S.port.rows)if(y=='8')h.y0=8;else if(h.y&&h.y<=30)h.y0=h.y;form();render()}});
+$('reset').onclick=()=>{S[tab]=structuredClone(D[tab]);if(tab=='mortgage'||tab=='policy'){S.port=structuredClone(D.port);const m=DB?.find(r=>r[0]==HIST);if(m)Object.assign(S.port.rows[0],obj(m))}form();render()};
+const TH={tech:{n:'科技藍',bg:['#0a1c36','#07090d'],tx:'#ffffff',dm:'#b4c3d6',ac:['#2563c4','#6cc0ff'],col:['#3a434f','#66717f'],cd:['#123a70','#1f63b8'],ct:'#ffffff',cs:'#d5e6fb',ln:'rgba(108,192,255,.09)',pt:'#06203f'},
+gold:{n:'尊榮金',bg:['#2a2112','#0d0a06'],tx:'#fff6df',dm:'#d3c4a0',ac:['#a87722','#f8e3a0'],col:['#3b3529','#6b6250'],cd:['#c4963c','#f7e2a1'],ct:'#2a1d05',cs:'#4d3a10',ln:'rgba(247,226,161,.07)',pt:'#2a1d05'},
+light:{n:'簡約白',bg:['#ffffff','#e4ebf5'],tx:'#10213a',dm:'#4b5a70',ac:['#1f5fbf','#4fa0f5'],col:['#a9b4c2','#cdd5df'],cd:['#0f2f5e','#1d56a6'],ct:'#ffffff',cs:'#d5e6fb',ln:'rgba(16,33,58,.05)',pt:'#ffffff'}};
+/* 24×24 圖示：房屋、整合、盾牌、時鐘、目標 */
+const IC={mortgage:'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6',debt:'M4 5h16M4 10h16M12 13v7M8.5 16.5 12 20l3.5-3.5',policy:'M12 3l8 3v6c0 4.5-3.3 7.6-8 9-4.7-1.4-8-4.5-8-9V6zM8.500 12l2.500 2.500 4.500-5',retire:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.500V12l3.500 2',goal:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 11.800v.4'};
+const card=(c,t)=>{const W=1080,H=1350,v=document.createElement('canvas');v.width=W;v.height=H;const g=v.getContext('2d'),F='"Inter Tight","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+ const G=(x,y,X,Y,k)=>{const q=g.createLinearGradient(x,y,X,Y);k.forEach((z,i)=>q.addColorStop(i/(k.length-1),z));return q};
+ const T=(s,x,y,z,o={})=>{let f=z;do g.font=`${o.b?700:500} ${f}px ${F}`;while(o.m&&g.measureText(s).width>o.m&&(f-=2)>20);g.fillStyle=o.c||t.tx;g.textAlign=o.a||'left';g.fillText(s,x,y);return g.measureText(s).width};
+ const B=(x,y,w,h,r,f)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill()},sh=(b,y,a)=>{g.shadowColor=b?`rgba(0,0,0,${a})`:'transparent';g.shadowBlur=b;g.shadowOffsetY=y};
+ g.fillStyle=G(0,0,W*.4,H,t.bg);g.fillRect(0,0,W,H);
+ g.strokeStyle=t.ln;g.lineWidth=2;for(let x=-H;x<W;x+=54){g.beginPath();g.moveTo(x,H);g.lineTo(x+H,0);g.stroke()}
+ g.save();g.translate(585,150);g.scale(24,24);g.strokeStyle=t.ln;g.lineWidth=1.1;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(IC[tab]));g.restore();
+ g.fillStyle=G(0,0,W,0,t.ac);g.fillRect(0,0,W,14);
+ sh(24,10,.28);B(70,70,132,132,34,G(70,202,202,70,t.ac));sh(0,0,0);g.save();g.translate(97,97);g.scale(3.25,3.25);g.strokeStyle=t.pt;g.lineWidth=1.9;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(IC[tab]));g.restore();
+ T('庭亦VIP',232,112,34,{c:t.dm});T(c.t,232,188,72,{b:1,m:780});
+ const N=x=>Math.max(0,+x.replace(/[^\d.-]/g,'')||0),raw=x=>+x.replace(/[^\d.-]/g,'')||0,a=N(c.a[1]),b=N(c.b[1]),mx=Math.max(a,b,1),base=805,D=raw(c.b[1])-raw(c.a[1]);
+ const col=(x,val,lab,txt,k,hot)=>{const h=Math.max(26,val/mx*315),y=base-h;sh(26,12,.3);B(x,y,370,h,[22,22,0,0],G(0,base,0,y,k));sh(0,0,0);B(x+14,y+10,342,5,3,'rgba(255,255,255,.28)');T(txt,x+185,y-26,hot?84:68,{b:1,a:'center',m:420});T(lab,x+185,base+56,38,{a:'center',c:hot?t.tx:t.dm,b:hot,m:430});return y};
+ const ya=col(100,a,c.a[0],c.a[1],t.col),yb=col(610,b,c.b[0],c.b[1],t.ac,1);g.fillStyle=t.dm;g.globalAlpha=.6;g.fillRect(70,base,940,3);g.globalAlpha=1;
+ if(D){const p=`每月${D<0?'少':'多'}${c.v||''} ${nt(Math.abs(D))} 元`,y=Math.max(262,Math.min(yb-196,yb-190));g.font=`700 38px ${F}`;const w=g.measureText(p).width+64;B(795-w/2,y,w,70,35,G(795-w/2,y+70,795+w/2,y,t.cd));T(p,795,y+49,38,{b:1,a:'center',c:t.ct})}
+ sh(34,16,.35);B(70,905,940,290,34,G(70,1195,1010,905,t.cd));sh(0,0,0);g.beginPath();g.roundRect(84,919,912,262,24);g.strokeStyle=t.cs;g.globalAlpha=.35;g.lineWidth=2;g.stroke();g.globalAlpha=1;
+ T(c.d[0],540,975,40,{a:'center',c:t.cs,m:860});T(c.d[1],540,1097,122,{b:1,a:'center',c:t.ct,m:860});T(c.d[2]||'',540,1155,38,{a:'center',c:t.cs,m:860});
+ g.font=`500 27px ${F}`;let l='',y=1243;g.fillStyle=t.dm;g.textAlign='left';for(const ch of c.n.replace(/ 萬 /g,' 萬').match(/[\d,.%]+(?: 萬)?|./g)){if(g.measureText(l+ch).width>940&&!'，。、'.includes(ch)){g.fillText(l,70,y);y+=39;l=ch}else l+=ch}g.fillText(l,70,y);return v};
+const show=()=>{$('ci').src=card(cur.card,TH[S.ui.th]||TH.tech).toDataURL('image/png');for(const b of $('ths').children)b.setAttribute('aria-pressed',b.dataset.th==(S.ui.th||'tech'))};
+$('ths').innerHTML=Object.entries(TH).map(([k,x])=>`<button data-th="${k}">${x.n}</button>`).join('');$('ths').onclick=e=>{const k=e.target.dataset.th;if(k){S.ui.th=k;show()}};
+let dlc=null;$('mk').onclick=async()=>{const m=$('msg');m.textContent='製作中';try{await Promise.all([...['700','500'].map(w=>document.fonts.load(w+' 60px "Noto Sans TC"','庭亦每月少多存元'+JSON.stringify(cur.card))),document.fonts.load('600 60px "Inter Tight"')])}catch{}
+ try{show();$('cv').hidden=false;m.textContent='';$('cv').scrollIntoView({block:'nearest'})}catch{m.textContent='圖卡製作失敗，請再試一次'}};
+$('dl').hidden=false;dlc={save:({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;a.target='_self';a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3)}};
+$('dl').onclick=async()=>{try{const b=await(async()=>{const a=atob($('ci').src.split(',')[1]),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new Blob([u],{type:'image/png'})})();await dlc.save({filename:cur.card.t+'.png',data:b});$('msg').textContent='已送出下載'}catch{$('msg').textContent='沒有下載，可以在圖片上長按或按右鍵儲存'}};
+$('svg').addEventListener('pointermove',e=>{if(!geo)return;const c=cur,b=$('svg').getBoundingClientRect(),g=geo,u=g.X0+(e.clientX-b.left-g.l)/(g.W-g.l-g.r)*(g.X1-g.X0),v=clamp(c.step?Math.floor(u):Math.round(u),c.xs[0],c.xs[c.xs.length-1]),px=g.x(v+(c.step?.5:0)),L=$('cx'),T=$('tip');
+ L.setAttribute('x1',px);L.setAttribute('x2',px);L.setAttribute('opacity','.6');T.hidden=false;T.innerHTML=`<b>${c.xl(v)}</b><br>`+c.series.map(s=>`${s[0]}：${val(c,s[1](v))}`).join('<br>');T.style.left=clamp(px+10,0,Math.max(0,g.W-T.offsetWidth-4))+'px'});
+$('svg').addEventListener('pointerleave',()=>{$('tip').hidden=true;$('cx')?.setAttribute('opacity','0')});
+const ro=new ResizeObserver(draw);
+const start=d=>{if(d?.S){if(d.S.pick&&!d.S.port)d.S.port={auto:true,rows:[{...d.S.pick,w:100,y0:d.S.mortgage?.yld??8,sf:d.S.mortgage?.sf??3}]};for(const k in S)S[k]={...S[k],...d.S[k]}}go();ro.observe($('svg'));addEventListener('hashchange',go)};
+const rd=()=>{try{return JSON.parse(localStorage.getItem('fin-client'))??true}catch{return true}};S.ui.client=rd();start();addEventListener('storage',e=>{if(e.key==='fin-client'&&!locked){S.ui.client=rd();go(tab)}});
+lib('meta').then(()=>{if(window.META)$('upd').textContent='（'+new Date(META.at).toLocaleString('zh-TW')+'）'}).catch(()=>{});
+if(parent!==window){const hz=new ResizeObserver(()=>parent.postMessage({planner:Math.ceil(document.body.getBoundingClientRect().height)},'*'));hz.observe(document.body)}
+}
+</script></body></html>
